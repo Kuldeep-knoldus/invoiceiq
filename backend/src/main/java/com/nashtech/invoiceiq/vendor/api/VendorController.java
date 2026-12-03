@@ -1,10 +1,10 @@
 package com.nashtech.invoiceiq.vendor.api;
 
+import com.nashtech.invoiceiq.common.api.PageResponse;
 import com.nashtech.invoiceiq.vendor.application.CreateVendorCommand;
 import com.nashtech.invoiceiq.vendor.application.VendorInfo;
 import com.nashtech.invoiceiq.vendor.application.VendorService;
 import jakarta.validation.Valid;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
@@ -43,8 +43,8 @@ public class VendorController {
     }
 
     @GetMapping
-    public Page<VendorInfo> listVendors(@PageableDefault(size = 20, sort = "legalName") Pageable pageable) {
-        return vendorService.listVendors(pageable);
+    public PageResponse<VendorInfo> listVendors(@PageableDefault(size = 20, sort = "legalName") Pageable pageable) {
+        return PageResponse.from(vendorService.listVendors(pageable));
     }
 
     @GetMapping("/{vendorId}")

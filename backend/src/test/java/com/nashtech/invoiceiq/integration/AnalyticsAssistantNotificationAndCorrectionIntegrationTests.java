@@ -94,14 +94,14 @@ class AnalyticsAssistantNotificationAndCorrectionIntegrationTests extends Abstra
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "invoiceNumber": "INV-CORR-%s",
+                                  "invoiceNumber": "INV-CORR-{{SUFFIX}}",
                                   "invoiceDate": "2026-11-10",
                                   "dueDate": "2026-12-10",
                                   "currencyCode": "INR",
                                   "totalAmount": 2500.00,
                                   "reason": "Entered from scanned PDF"
                                 }
-                                """.formatted(suffix)))
+                                """.replace("{{SUFFIX}}", suffix)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("READY_FOR_APPROVAL"))
                 .andExpect(jsonPath("$.invoiceNumber").value("INV-CORR-" + suffix));
@@ -194,13 +194,13 @@ class AnalyticsAssistantNotificationAndCorrectionIntegrationTests extends Abstra
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "email": "%s",
+                                  "email": "{{EMAIL}}",
                                   "password": "StrongPassword!123",
                                   "displayName": "Ops User",
-                                  "organizationName": "Org %s",
-                                  "organizationSlug": "%s"
+                                  "organizationName": "Org {{SLUG}}",
+                                  "organizationSlug": "{{SLUG}}"
                                 }
-                                """.formatted(email, slug, slug)))
+                                """.replace("{{EMAIL}}", email).replace("{{SLUG}}", slug)))
                 .andExpect(status().isCreated())
                 .andReturn();
     }

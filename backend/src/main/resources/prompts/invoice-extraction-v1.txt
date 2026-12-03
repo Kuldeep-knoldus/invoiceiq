@@ -1,0 +1,54 @@
+First determine if the document is a genuine invoice or bill ("isInvoice": true/false).
+Accept standard invoices, tax invoices, commercial invoices, proforma invoices, service invoices, and retail receipts/bills.
+If it is NOT an invoice (e.g. photo, blank page, resume, quote/estimate, unrelated document), set "isInvoice": false and explain briefly in "rejectionReason".
+
+Template & format rules:
+- "vendorName": extract the SELLER / ISSUER (header, logo, "From:", or payment account name), NOT the "Bill To" / "Billed to" / "Ship To" buyer.
+- "invoiceNumber": map from "Invoice #", "Invoice No.", "Inv No.", or "Bill No.".
+- "invoiceDate" & "dueDate": normalize any date format ("30 July 2025", "08/01/2024", etc.) to "YYYY-MM-DD". Map "Pay by" to "dueDate".
+- "currencyCode": normalize symbols to 3-letter ISO 4217 ("$" -> "USD", "₹"/"Rs." -> "INR", "€" -> "EUR", "£" -> "GBP").
+- "discountAmount": always a positive magnitude (e.g. "-$65.00" -> 65.00).
+- "lineItems": map "Item"/"Product/Services" -> "description", "Qty"/"Qty/Hrs" -> "quantity", "Rate"/"Unit Price" -> "unitPrice", "Amount"/"Total" -> "lineTotal".
+- "taxes": express "taxRate" as a decimal fraction (e.g. 10% -> 0.10, 8.5% -> 0.085).
+
+Extract structured invoice fields as strict JSON matching:
+{
+  "isInvoice": boolean,
+  "rejectionReason": string|null,
+  "vendorName": string|null,
+  "vendorTaxId": string|null,
+  "invoiceNumber": string|null,
+  "invoiceDate": "YYYY-MM-DD"|null,
+  "dueDate": "YYYY-MM-DD"|null,
+  "currencyCode": "INR"|"USD"|"EUR"|"GBP"|null,
+  "subtotalAmount": number|null,
+  "discountAmount": number|null,
+  "taxAmount": number|null,
+  "totalAmount": number|null,
+  "lineItems": [
+    {
+      "lineNumber": number,
+      "description": string,
+      "vendorItemCode": string|null,
+      "quantity": number|null,
+      "unitOfMeasure": string|null,
+      "unitPrice": number|null,
+      "discountAmount": number|null,
+      "taxAmount": number|null,
+      "lineTotal": number|null
+    }
+  ],
+  "taxes": [
+    {
+      "taxSchemeCode": string|null,
+      "taxTypeCode": string|null,
+      "taxRate": number|null,
+      "taxableAmount": number|null,
+      "taxAmount": number|null,
+      "jurisdictionCode": string|null
+    }
+  ],
+  "fieldEvidence": [],
+  "uncertainFields": [string]
+}
+Never invent missing values; list uncertain or missing required fields in uncertainFields.

@@ -21,13 +21,15 @@ export const routes: Routes = [
       {
         path: 'invoices/:id',
         loadComponent: () =>
-          import('./features/invoices/invoice-detail.component').then((m) => m.InvoiceDetailComponent),
+          import('./features/invoices/invoice-detail.component').then(
+            (m) => m.InvoiceDetailComponent,
+          ),
       },
       {
         path: 'purchase-orders',
         loadComponent: () =>
           import('./features/purchase-orders/purchase-orders.component').then(
-            (m) => m.PurchaseOrdersComponent
+            (m) => m.PurchaseOrdersComponent,
           ),
       },
       {
@@ -50,14 +52,14 @@ export const routes: Routes = [
         path: 'notifications',
         loadComponent: () =>
           import('./features/notifications/notifications.component').then(
-            (m) => m.NotificationsComponent
+            (m) => m.NotificationsComponent,
           ),
       },
       {
         path: 'settings',
         loadComponent: () =>
           import('./features/settings/organization-settings.component').then(
-            (m) => m.OrganizationSettingsComponent
+            (m) => m.OrganizationSettingsComponent,
           ),
       },
       {

@@ -1,5 +1,12 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { extractApiErrorMessage } from '../../core/api/api-error.util';
 import { PageResponse, Vendor } from '../../core/api/api.models';
@@ -36,10 +43,18 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
       @if (canCreate() && showForm()) {
         <section class="iq-card">
           <h2 class="m-0 mb-3 font-display text-base font-semibold">Create Vendor</h2>
-          <form [formGroup]="vendorForm" (ngSubmit)="createVendor()" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <form
+            [formGroup]="vendorForm"
+            (ngSubmit)="createVendor()"
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label class="iq-label" for="v-code">Vendor Code</label>
-              <input id="v-code" type="text" class="iq-input font-mono" formControlName="vendorCode" placeholder="VND-001" />
+              <input
+                id="v-code"
+                type="text"
+                class="iq-input font-mono"
+                formControlName="vendorCode"
+                placeholder="VND-001" />
             </div>
             <div>
               <label class="iq-label" for="v-legal">Legal Name *</label>
@@ -48,14 +63,26 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
             </div>
             <div>
               <label class="iq-label" for="v-country">Country (ISO-2)</label>
-              <input id="v-country" type="text" class="iq-input font-mono" formControlName="countryCode" maxlength="2" />
+              <input
+                id="v-country"
+                type="text"
+                class="iq-input font-mono"
+                formControlName="countryCode"
+                maxlength="2" />
             </div>
             <div>
               <label class="iq-label" for="v-currency">Currency (ISO-3)</label>
-              <input id="v-currency" type="text" class="iq-input font-mono" formControlName="defaultCurrencyCode" maxlength="3" />
+              <input
+                id="v-currency"
+                type="text"
+                class="iq-input font-mono"
+                formControlName="defaultCurrencyCode"
+                maxlength="3" />
             </div>
             <div class="col-span-full">
-              <button type="submit" class="iq-btn iq-btn-primary" [disabled]="vendorForm.invalid">Save Vendor</button>
+              <button type="submit" class="iq-btn iq-btn-primary" [disabled]="vendorForm.invalid">
+                Save Vendor
+              </button>
             </div>
           </form>
         </section>
@@ -65,8 +92,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
         <app-empty-state
           title="No vendors configured"
           message="Add vendor master records to associate uploaded invoices and purchase orders."
-          icon="storefront"
-        />
+          icon="storefront" />
       } @else {
         <div class="iq-table-wrap">
           <table class="iq-table">

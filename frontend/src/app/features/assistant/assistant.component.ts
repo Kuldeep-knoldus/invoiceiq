@@ -27,15 +27,16 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
       <section class="iq-card flex flex-col gap-3.5">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div class="md:col-span-2">
-            <label class="iq-label" for="qa-question">Ask a question about your organization's invoices</label>
+            <label class="iq-label" for="qa-question"
+              >Ask a question about your organization's invoices</label
+            >
             <input
               id="qa-question"
               type="text"
               class="iq-input"
               [(ngModel)]="question"
               placeholder="e.g., Summarize invoice counts and totals by status this month"
-              (keyup.enter)="ask()"
-            />
+              (keyup.enter)="ask()" />
           </div>
           <div>
             <label class="iq-label" for="qa-from">From Date</label>
@@ -47,7 +48,11 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
           </div>
         </div>
         <div>
-          <button type="button" class="iq-btn iq-btn-primary" [disabled]="!question.trim() || loading()" (click)="ask()">
+          <button
+            type="button"
+            class="iq-btn iq-btn-primary"
+            [disabled]="!question.trim() || loading()"
+            (click)="ask()">
             {{ loading() ? 'Querying...' : 'Ask Assistant' }}
           </button>
         </div>
@@ -55,7 +60,8 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
 
       @if (response(); as res) {
         <section class="iq-card flex flex-col gap-3.5">
-          <div class="flex justify-between flex-wrap gap-2 font-mono text-[11px] text-on-surface-variant">
+          <div
+            class="flex justify-between flex-wrap gap-2 font-mono text-[11px] text-on-surface-variant">
             <span>Range: {{ res.appliedFromDate }} → {{ res.appliedToDate }}</span>
             <span>Tools: {{ res.toolsUsed.join(', ') }}</span>
           </div>
@@ -78,7 +84,11 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
                       <td><app-status-badge [status]="row.status" /></td>
                       <td class="font-mono">{{ row.currencyCode }}</td>
                       <td class="font-mono tabular-nums">{{ row.count }}</td>
-                      <td><app-money-display [amount]="row.totalAmount" [currencyCode]="row.currencyCode" /></td>
+                      <td>
+                        <app-money-display
+                          [amount]="row.totalAmount"
+                          [currencyCode]="row.currencyCode" />
+                      </td>
                     </tr>
                   }
                 </tbody>

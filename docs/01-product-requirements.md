@@ -71,24 +71,22 @@ Initial market approach:
 - `APPROVER`: approves or rejects invoices within assigned authority.
 - `AUDITOR`: read-only access to permitted records and audit history.
 
-Role names are provisional. Final permissions must be expressed as explicit authorization policies, not UI-only hiding.
+Role names are provisional. In the MVP implementation (`Role.java`), tenant roles are mapped to `USER`, `MANAGER`, and `ADMIN`, enforced server-side via explicit authorization policies rather than UI-only hiding.
 
 ## 5. Core user journeys
 
 ### Journey A — Upload and process an invoice
 1. An authorized user uploads a PDF or image.
 2. The backend validates file type, size, and security constraints.
-3. The original file is stored in private object storage.
+3. The original file is stored in private object storage (`LOCAL_FS` for local MVP, Cloud Storage in GCP).
 4. An invoice record and durable processing job are created.
-5. A worker retrieves the document and invokes extraction.
-6. Extracted fields are schema-validated and persisted with evidence.
-7. Deterministic validation and duplicate checks run.
-8. The invoice is marked as ready for review, needs review, or failed.
-9. A user inspects the result and resolves exceptions.
+5. A worker retrieves the document and invokes extraction (with 3-stage classification: valid invoice check, extraction, and validation).
+6. Non-invoice or structurally invalid documents transition to `FAILED` and trigger an `INVOICE_INVALID` notification; missing/uncertain fields route to `NEEDS_REVIEW` with a notification; valid invoices route to `READY_FOR_APPROVAL`.
+7. Users can inspect the source PDF/image side-by-side with structured extraction results via `GET /api/v1/invoices/{invoiceId}/document` and resolve exceptions.
 
-### Journey B — Match invoice to purchase order
-1. A finance operator creates or imports a purchase order.
-2. The system identifies candidate purchase orders for an invoice.
+### Journey B — Create purchase order & match invoice
+1. A finance operator or admin creates a purchase order with line items.
+2. In addition to supporting manual vendor invoice matching, creating a purchase order in the MVP generates a `NEEDS_REVIEW` PDF invoice (`INV-<poNumber>.pdf`), auto-matches it against the PO, and notifies the creator.
 3. Matching compares vendor, currency, item descriptions/codes, quantities, unit prices, tax, and configured tolerances.
 4. Unmatched or out-of-tolerance results become exceptions.
 5. A reviewer records a resolution with an audit trail.
@@ -155,7 +153,7 @@ Priority definitions: P0 = required for MVP; P1 = desirable after core workflow;
 ### Approval and audit
 - FR-050 (P0): Invoice state transitions follow a defined state machine.
 - FR-051 (P0): Approval policies define eligible roles/approvers and any required separation of duties.
-- FR-052 (P0): Users cannot approve their own invoice where the organization's policy prohibits it.
+- FR-052 (P0): Separation of duties prohibits users from approving their own uploaded/submitted invoice by default; in the MVP, an `ADMIN` may perform an explicit `forceOverride` approval only with a mandatory reason, recorded as `APPROVAL_ADMIN_OVERRIDE` in the audit trail.
 - FR-053 (P0): Approval/rejection records actor, timestamp, decision, and reason.
 - FR-054 (P0): Critical actions are recorded in an append-oriented audit trail.
 - FR-055 (P0): AI agents cannot grant permissions, alter approval policy, approve invoices, or initiate payment.

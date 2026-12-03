@@ -7,13 +7,13 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
   template: `
     <div
       class="flex flex-col items-center justify-center text-center gap-2 py-10 px-6 rounded-xl border border-dashed text-on-surface-variant"
-      [class]="isError() ? 'bg-[#fff8f7] border-error/35' : 'bg-surface-lowest border-outline-variant'"
-    >
+      [class]="
+        isError() ? 'bg-[#fff8f7] border-error/35' : 'bg-surface-lowest border-outline-variant'
+      ">
       <span
         class="material-symbols-outlined text-[32px]"
         [class]="isError() ? 'text-error' : 'text-primary'"
-        aria-hidden="true"
-      >
+        aria-hidden="true">
         {{ isError() ? 'error_outline' : icon() }}
       </span>
       <h3 class="m-0 font-display text-base font-semibold text-on-surface">{{ title() }}</h3>

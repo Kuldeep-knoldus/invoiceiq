@@ -12,7 +12,13 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
 @Component({
   selector: 'app-users',
   standalone: true,
-  imports: [DatePipe, ReactiveFormsModule, StatusBadgeComponent, EmptyStateComponent, FieldErrorComponent],
+  imports: [
+    DatePipe,
+    ReactiveFormsModule,
+    StatusBadgeComponent,
+    EmptyStateComponent,
+    FieldErrorComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-col gap-4">
@@ -38,7 +44,8 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
         <div class="iq-alert-error" role="alert">{{ errorMessage() }}</div>
       }
       @if (feedbackMessage()) {
-        <div class="px-3.5 py-2.5 rounded-lg bg-success-container text-on-success-container text-[13px]">
+        <div
+          class="px-3.5 py-2.5 rounded-lg bg-success-container text-on-success-container text-[13px]">
           {{ feedbackMessage() }}
         </div>
       }
@@ -46,24 +53,54 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
       @if (showForm()) {
         <section class="iq-card">
           <h2 class="m-0 mb-3 font-display text-base font-semibold">Add Organization User</h2>
-          <form [formGroup]="userForm" (ngSubmit)="createUser()" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <form
+            [formGroup]="userForm"
+            (ngSubmit)="createUser()"
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
-              <label class="iq-label" for="u-name">Display Name <span class="text-error" aria-hidden="true">*</span></label>
-              <input id="u-name" type="text" class="iq-input" formControlName="displayName" maxlength="255" placeholder="Priya Nair" />
+              <label class="iq-label" for="u-name"
+                >Display Name <span class="text-error" aria-hidden="true">*</span></label
+              >
+              <input
+                id="u-name"
+                type="text"
+                class="iq-input"
+                formControlName="displayName"
+                maxlength="255"
+                placeholder="Priya Nair" />
               <app-field-error [control]="userForm.controls.displayName" label="Display name" />
             </div>
             <div>
-              <label class="iq-label" for="u-email">Email <span class="text-error" aria-hidden="true">*</span></label>
-              <input id="u-email" type="email" class="iq-input" formControlName="email" maxlength="320" placeholder="priya@company.com" />
+              <label class="iq-label" for="u-email"
+                >Email <span class="text-error" aria-hidden="true">*</span></label
+              >
+              <input
+                id="u-email"
+                type="email"
+                class="iq-input"
+                formControlName="email"
+                maxlength="320"
+                placeholder="priya@company.com" />
               <app-field-error [control]="userForm.controls.email" label="Email" />
             </div>
             <div>
-              <label class="iq-label" for="u-pass">Password <span class="text-error" aria-hidden="true">*</span></label>
-              <input id="u-pass" type="password" class="iq-input" formControlName="password" minlength="6" maxlength="128" placeholder="Min 6 characters" />
+              <label class="iq-label" for="u-pass"
+                >Password <span class="text-error" aria-hidden="true">*</span></label
+              >
+              <input
+                id="u-pass"
+                type="password"
+                class="iq-input"
+                formControlName="password"
+                minlength="6"
+                maxlength="128"
+                placeholder="Min 6 characters" />
               <app-field-error [control]="userForm.controls.password" label="Password" />
             </div>
             <div>
-              <label class="iq-label" for="u-role">Role <span class="text-error" aria-hidden="true">*</span></label>
+              <label class="iq-label" for="u-role"
+                >Role <span class="text-error" aria-hidden="true">*</span></label
+              >
               <select id="u-role" class="iq-select" formControlName="role">
                 @for (r of roles; track r) {
                   <option [value]="r">{{ r }}</option>
@@ -86,8 +123,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
         <app-empty-state
           title="No users found"
           message="Add team members to collaborate on purchase orders, invoices, and approvals."
-          icon="group"
-        />
+          icon="group" />
       } @else {
         <div class="iq-table-wrap">
           <table class="iq-table">
@@ -106,21 +142,23 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
                   <td class="font-medium">{{ u.displayName }}</td>
                   <td class="font-mono text-xs">{{ u.email }}</td>
                   <td class="min-w-[150px]">
-                    <label class="sr-only" [for]="'role-' + u.userId">Role for {{ u.displayName }}</label>
+                    <label class="sr-only" [for]="'role-' + u.userId"
+                      >Role for {{ u.displayName }}</label
+                    >
                     <select
                       [id]="'role-' + u.userId"
                       class="iq-select py-1 text-xs font-mono"
-                      [value]="u.role"
                       [disabled]="updatingUserId() === u.userId"
-                      (change)="onRoleChange(u.userId, $event)"
-                    >
+                      (change)="onRoleChange(u.userId, $event)">
                       @for (r of roles; track r) {
-                        <option [value]="r">{{ r }}</option>
+                        <option [value]="r" [selected]="r === u.role">{{ r }}</option>
                       }
                     </select>
                   </td>
                   <td><app-status-badge [status]="u.status" /></td>
-                  <td class="text-xs text-on-surface-variant">{{ u.joinedAt | date: 'mediumDate' }}</td>
+                  <td class="text-xs text-on-surface-variant">
+                    {{ u.joinedAt | date: 'mediumDate' }}
+                  </td>
                 </tr>
               }
             </tbody>

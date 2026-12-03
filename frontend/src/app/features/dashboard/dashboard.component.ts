@@ -1,5 +1,12 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnDestroy,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { extractApiErrorMessage } from '../../core/api/api-error.util';
@@ -16,7 +23,13 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [FormsModule, RouterLink, StatusBadgeComponent, MoneyDisplayComponent, EmptyStateComponent],
+  imports: [
+    FormsModule,
+    RouterLink,
+    StatusBadgeComponent,
+    MoneyDisplayComponent,
+    EmptyStateComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-col gap-5">
@@ -40,8 +53,14 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
             <label class="iq-label" for="dash-to">To</label>
             <input id="dash-to" type="date" class="iq-input" [(ngModel)]="toDate" />
           </div>
-          <button type="button" class="iq-btn iq-btn-secondary" (click)="loadAll()">Apply Range</button>
-          <button type="button" class="iq-btn iq-btn-secondary" (click)="loadAll()" title="Refresh dashboard and invoices">
+          <button type="button" class="iq-btn iq-btn-secondary" (click)="loadAll()">
+            Apply Range
+          </button>
+          <button
+            type="button"
+            class="iq-btn iq-btn-secondary"
+            (click)="loadAll()"
+            title="Refresh dashboard and invoices">
             <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
             <span>Refresh</span>
           </button>
@@ -49,26 +68,30 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
       </header>
 
       @if (dashboard()) {
-        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4" aria-label="Invoice status summary">
+        <section
+          class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
+          aria-label="Invoice status summary">
           <div
             class="iq-card cursor-pointer hover:border-primary flex flex-col gap-2.5 transition-colors"
             role="button"
             tabindex="0"
-            (click)="selectStatus('')"
-          >
+            (click)="selectStatus('')">
             <span class="text-xs font-medium text-on-surface-variant">Total Invoices</span>
-            <strong class="font-display text-[26px] font-semibold tabular-nums">{{ dashboard()!.totalInvoiceCount }}</strong>
+            <strong class="font-display text-[26px] font-semibold tabular-nums">{{
+              dashboard()!.totalInvoiceCount
+            }}</strong>
           </div>
           @for (item of dashboard()!.statusBreakdown; track item.status + item.currencyCode) {
             <div
               class="iq-card cursor-pointer hover:border-primary flex flex-col gap-2.5 transition-colors"
               role="button"
               tabindex="0"
-              (click)="selectStatus(item.status)"
-            >
+              (click)="selectStatus(item.status)">
               <div><app-status-badge [status]="item.status" /></div>
               <div class="flex items-baseline justify-between gap-2">
-                <strong class="font-display text-[26px] font-semibold tabular-nums">{{ item.count }}</strong>
+                <strong class="font-display text-[26px] font-semibold tabular-nums">{{
+                  item.count
+                }}</strong>
                 <app-money-display [amount]="item.totalAmount" [currencyCode]="item.currencyCode" />
               </div>
             </div>
@@ -79,7 +102,11 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
       <section class="iq-card flex flex-wrap items-end gap-3">
         <div class="min-w-[200px] flex-1 max-w-[280px]">
           <label class="iq-label" for="filter-status">Status</label>
-          <select id="filter-status" class="iq-select" [(ngModel)]="statusFilter" (ngModelChange)="loadInvoices()">
+          <select
+            id="filter-status"
+            class="iq-select"
+            [(ngModel)]="statusFilter"
+            (ngModelChange)="loadInvoices()">
             <option value="">All Statuses</option>
             @for (s of allStatuses; track s) {
               <option [value]="s">{{ s }}</option>
@@ -94,11 +121,12 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
             class="iq-input font-mono"
             placeholder="Search invoice #..."
             [(ngModel)]="invoiceNumberFilter"
-            (keyup.enter)="loadInvoices()"
-          />
+            (keyup.enter)="loadInvoices()" />
         </div>
         <div>
-          <button type="button" class="iq-btn iq-btn-secondary" (click)="loadInvoices()">Apply</button>
+          <button type="button" class="iq-btn iq-btn-secondary" (click)="loadInvoices()">
+            Apply
+          </button>
         </div>
       </section>
 
@@ -108,16 +136,14 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
           [message]="errorMessage()!"
           [isError]="true"
           [retryable]="true"
-          (retry)="loadAll()"
-        />
+          (retry)="loadAll()" />
       } @else if (loading()) {
         <div class="iq-card">Loading invoice register...</div>
       } @else if (invoices().length === 0) {
         <app-empty-state
           title="No invoices found"
           message="Upload a PDF, JPEG, or PNG invoice using the Upload Invoice button to start processing."
-          icon="description"
-        />
+          icon="description" />
       } @else {
         <div class="iq-table-wrap">
           <table class="iq-table">
@@ -139,10 +165,18 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
                   <td><app-status-badge [status]="inv.status" /></td>
                   <td>{{ inv.invoiceDate || '—' }}</td>
                   <td>{{ inv.dueDate || '—' }}</td>
-                  <td><app-money-display [amount]="inv.totalAmount" [currencyCode]="inv.currencyCode" /></td>
+                  <td>
+                    <app-money-display
+                      [amount]="inv.totalAmount"
+                      [currencyCode]="inv.currencyCode" />
+                  </td>
                   <td class="font-mono">{{ inv.createdAt.slice(0, 10) }}</td>
                   <td>
-                    <a [routerLink]="['/invoices', inv.id]" class="iq-btn iq-btn-secondary no-underline">Inspect</a>
+                    <a
+                      [routerLink]="['/invoices', inv.id]"
+                      class="iq-btn iq-btn-secondary no-underline"
+                      >Inspect</a
+                    >
                   </td>
                 </tr>
               }
@@ -196,7 +230,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private syncPolling(items: InvoiceSummary[]): void {
     const hasInFlight = items.some(
-      (i) => i.status === 'UPLOADED' || i.status === 'QUEUED' || i.status === 'PROCESSING'
+      (i) => i.status === 'UPLOADED' || i.status === 'QUEUED' || i.status === 'PROCESSING',
     );
     if (hasInFlight && !this.pollTimer) {
       this.pollTimer = setInterval(() => this.loadAll(), 4000);

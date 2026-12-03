@@ -11,9 +11,7 @@ export const authGuard: CanActivateFn = () => {
     return true;
   }
 
-  return auth.refresh().pipe(
-    map((res) => (res ? true : router.createUrlTree(['/login'])))
-  );
+  return auth.refresh().pipe(map((res) => (res ? true : router.createUrlTree(['/login']))));
 };
 
 export function roleGuard(allowedRoles: readonly string[]): CanActivateFn {

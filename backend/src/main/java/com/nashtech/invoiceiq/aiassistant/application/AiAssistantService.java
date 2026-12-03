@@ -99,10 +99,10 @@ public class AiAssistantService {
                     Never invent numbers, vendors, or invoices not present in the JSON.
 
                     Verified Tenant Data:
-                    %s
+                    {{DATA}}
 
-                    Question: %s
-                    """.formatted(contextJson, question);
+                    Question: {{QUESTION}}
+                    """.replace("{{DATA}}", contextJson).replace("{{QUESTION}}", question);
 
             Map<String, Object> body = Map.of(
                     "contents", List.of(Map.of("parts", List.of(Map.of("text", prompt)))),

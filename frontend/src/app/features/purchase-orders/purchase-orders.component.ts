@@ -1,6 +1,14 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { extractApiErrorMessage } from '../../core/api/api-error.util';
 import { PageResponse, PurchaseOrder, Vendor } from '../../core/api/api.models';
 import { AuthService } from '../../core/auth/auth.service';
@@ -12,7 +20,14 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
 @Component({
   selector: 'app-purchase-orders',
   standalone: true,
-  imports: [ReactiveFormsModule, StatusBadgeComponent, MoneyDisplayComponent, EmptyStateComponent, FieldErrorComponent],
+  imports: [
+    RouterLink,
+    ReactiveFormsModule,
+    StatusBadgeComponent,
+    MoneyDisplayComponent,
+    EmptyStateComponent,
+    FieldErrorComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-col gap-4">
@@ -33,11 +48,30 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
       @if (errorMessage()) {
         <div class="iq-alert-error">{{ errorMessage() }}</div>
       }
+      @if (generatedInvoice(); as gen) {
+        <div
+          class="px-4 py-3 rounded-lg bg-success-container text-on-success-container text-sm flex items-center justify-between gap-3 flex-wrap"
+          role="status">
+          <span>
+            Order placed and PDF invoice
+            <strong class="font-mono">{{ gen.number }}</strong> generated in
+            <strong>NEEDS_REVIEW</strong> state.
+          </span>
+          <a
+            [routerLink]="['/invoices', gen.id]"
+            class="iq-btn iq-btn-primary py-1 px-3 text-xs no-underline">
+            Review Invoice
+          </a>
+        </div>
+      }
 
       @if (canCreate() && showForm()) {
         <section class="iq-card">
           <h2 class="m-0 mb-3 font-display text-base font-semibold">Create Purchase Order</h2>
-          <form [formGroup]="poForm" (ngSubmit)="createPo()" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <form
+            [formGroup]="poForm"
+            (ngSubmit)="createPo()"
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label class="iq-label" for="po-vendor">Vendor *</label>
               <select id="po-vendor" class="iq-select" formControlName="vendorId">
@@ -50,7 +84,12 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
             </div>
             <div>
               <label class="iq-label" for="po-num">PO Number *</label>
-              <input id="po-num" type="text" class="iq-input font-mono" formControlName="poNumber" placeholder="PO-2026-001" />
+              <input
+                id="po-num"
+                type="text"
+                class="iq-input font-mono"
+                formControlName="poNumber"
+                placeholder="PO-2026-001" />
               <app-field-error [control]="poForm.controls.poNumber" label="PO Number" />
             </div>
             <div>
@@ -65,20 +104,36 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
             </div>
             <div>
               <label class="iq-label" for="po-code">Item Code</label>
-              <input id="po-code" type="text" class="iq-input font-mono" formControlName="itemCode" />
+              <input
+                id="po-code"
+                type="text"
+                class="iq-input font-mono"
+                formControlName="itemCode" />
             </div>
             <div>
               <label class="iq-label" for="po-qty">Quantity *</label>
-              <input id="po-qty" type="number" step="0.01" class="iq-input font-mono" formControlName="orderedQuantity" />
+              <input
+                id="po-qty"
+                type="number"
+                step="0.01"
+                class="iq-input font-mono"
+                formControlName="orderedQuantity" />
               <app-field-error [control]="poForm.controls.orderedQuantity" label="Quantity" />
             </div>
             <div>
               <label class="iq-label" for="po-price">Unit Price *</label>
-              <input id="po-price" type="number" step="0.01" class="iq-input font-mono" formControlName="unitPrice" />
+              <input
+                id="po-price"
+                type="number"
+                step="0.01"
+                class="iq-input font-mono"
+                formControlName="unitPrice" />
               <app-field-error [control]="poForm.controls.unitPrice" label="Unit Price" />
             </div>
             <div class="col-span-full">
-              <button type="submit" class="iq-btn iq-btn-primary" [disabled]="poForm.invalid">Create Purchase Order</button>
+              <button type="submit" class="iq-btn iq-btn-primary" [disabled]="poForm.invalid">
+                Create Purchase Order
+              </button>
             </div>
           </form>
         </section>
@@ -88,8 +143,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
         <app-empty-state
           title="No purchase orders yet"
           message="Create a purchase order to match against uploaded vendor invoices."
-          icon="shopping_cart"
-        />
+          icon="shopping_cart" />
       } @else {
         <div class="iq-table-wrap">
           <table class="iq-table">
@@ -107,7 +161,9 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
                   <td class="font-mono">{{ po.poNumber }}</td>
                   <td>{{ po.orderDate }}</td>
                   <td><app-status-badge [status]="po.status" /></td>
-                  <td><app-money-display [amount]="po.totalAmount" [currencyCode]="po.currencyCode" /></td>
+                  <td>
+                    <app-money-display [amount]="po.totalAmount" [currencyCode]="po.currencyCode" />
+                  </td>
                 </tr>
               }
             </tbody>
@@ -128,6 +184,7 @@ export class PurchaseOrdersComponent implements OnInit {
   readonly vendors = signal<Vendor[]>([]);
   readonly showForm = signal(false);
   readonly errorMessage = signal<string | null>(null);
+  readonly generatedInvoice = signal<{ id: string; number: string } | null>(null);
 
   readonly poForm = this.fb.group({
     vendorId: ['', [Validators.required]],
@@ -149,7 +206,8 @@ export class PurchaseOrdersComponent implements OnInit {
   loadOrders(): void {
     this.http.get<PageResponse<PurchaseOrder>>('/api/v1/purchase-orders').subscribe({
       next: (page) => this.orders.set(page.content),
-      error: (err) => this.errorMessage.set(extractApiErrorMessage(err, 'Failed to load purchase orders')),
+      error: (err) =>
+        this.errorMessage.set(extractApiErrorMessage(err, 'Failed to load purchase orders')),
     });
   }
 
@@ -174,8 +232,15 @@ export class PurchaseOrdersComponent implements OnInit {
         ],
       })
       .subscribe({
-        next: () => {
+        next: (created) => {
           this.showForm.set(false);
+          if (created.generatedInvoiceId && created.generatedInvoiceNumber) {
+            this.generatedInvoice.set({
+              id: created.generatedInvoiceId,
+              number: created.generatedInvoiceNumber,
+            });
+          }
+          window.dispatchEvent(new CustomEvent('invoiceiq:refresh-notifications'));
           this.poForm.reset({
             orderDate: new Date().toISOString().slice(0, 10),
             orderedQuantity: 1,
@@ -183,7 +248,8 @@ export class PurchaseOrdersComponent implements OnInit {
           });
           this.loadOrders();
         },
-        error: (err) => this.errorMessage.set(extractApiErrorMessage(err, 'Failed to create purchase order')),
+        error: (err) =>
+          this.errorMessage.set(extractApiErrorMessage(err, 'Failed to create purchase order')),
       });
   }
 }

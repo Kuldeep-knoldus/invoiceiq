@@ -20,9 +20,9 @@
 | Layer | Selected technology | Notes |
 |---|---|---|
 | Frontend | Angular 22+ | Pin exact patch version in `package.json` |
-| Backend language | Java 25+ | Use supported LTS runtime |
+| Backend language | Java 21+ | Toolchain pinned to Java 21 in `backend/build.gradle` |
 | Backend framework | Spring Boot 4+ | Pin exact patch version in `build.gradle` |
-| AI integration | Spring AI | Pin version compatible with Spring Boot 4+ |
+| AI integration | Gemini REST (`RestClient`) / Spring AI | Behind `ModelGateway`; prompts versioned in `resources/prompts/` |
 | Model provider | Google Vertex AI / Gemini (`asia-south1`) | Enterprise data residency & zero-training terms (ADR-004) |
 | ORM | Spring Data JPA + Hibernate | Persistence mapping |
 | Query layer | QueryDSL (Jakarta) | Use Jakarta-compatible artifacts and annotation processing (ADR-007) |
@@ -40,7 +40,8 @@
 | CI/CD | Cloud Build or approved CI | Build, test, scan, deploy |
 | API docs | Springdoc OpenAPI | Publish only as permitted per environment |
 | Testing | JUnit 5, Mockito, Testcontainers | Include real PostgreSQL integration tests |
-| Build | Gradle | Reproducible builds |
+| Build | Gradle | Reproducible builds (`backend/build.gradle`) |
+| Static analysis & lint | SpotBugs, `tsc`, Prettier | Enforced via `./gradlew spotbugsMain spotbugsTest` and `npm run lint` |
 | Boilerplate reduction | Lombok | Annotation processor ordered before `querydsl-apt` in `build.gradle` |
 | Containers | Docker | Multi-stage, non-root runtime image |
 | Observability | Cloud Logging/Monitoring; OpenTelemetry where useful | Correlation IDs and trace propagation |

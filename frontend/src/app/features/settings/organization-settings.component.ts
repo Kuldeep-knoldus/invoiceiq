@@ -1,6 +1,13 @@
 import { DatePipe, JsonPipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import {
   AbstractControl,
   NonNullableFormBuilder,
@@ -62,7 +69,8 @@ function jsonObjectValidator(control: AbstractControl): ValidationErrors | null 
         <div class="iq-alert-error">{{ errorMessage() }}</div>
       }
       @if (feedbackMessage()) {
-        <div class="px-3.5 py-2.5 rounded-lg bg-success-container text-on-success-container text-[13px]">
+        <div
+          class="px-3.5 py-2.5 rounded-lg bg-success-container text-on-success-container text-[13px]">
           {{ feedbackMessage() }}
         </div>
       }
@@ -113,8 +121,7 @@ function jsonObjectValidator(control: AbstractControl): ValidationErrors | null 
                   class="iq-input font-mono"
                   formControlName="settingKey"
                   maxlength="128"
-                  placeholder="approval.threshold"
-                />
+                  placeholder="approval.threshold" />
                 <app-field-error [control]="settingForm.controls.settingKey" label="Setting key" />
               </div>
               <div>
@@ -126,13 +133,11 @@ function jsonObjectValidator(control: AbstractControl): ValidationErrors | null 
                   rows="3"
                   class="iq-input font-mono"
                   formControlName="valueJson"
-                  placeholder='{"amount": 50000}'
-                ></textarea>
+                  placeholder='{"amount": 50000}'></textarea>
                 <app-field-error
                   [control]="settingForm.controls.valueJson"
                   label="Setting value"
-                  patternHint="Must be a valid JSON object (e.g. {&quot;enabled&quot;: true})."
-                />
+                  patternHint='Must be a valid JSON object (e.g. {"enabled": true}).' />
               </div>
             </div>
             <div>
@@ -148,8 +153,7 @@ function jsonObjectValidator(control: AbstractControl): ValidationErrors | null 
         <app-empty-state
           title="No organization settings configured"
           message="Custom tenant settings will appear here once created by an organization administrator."
-          icon="tune"
-        />
+          icon="tune" />
       } @else {
         <div class="iq-table-wrap">
           <table class="iq-table">
@@ -168,10 +172,15 @@ function jsonObjectValidator(control: AbstractControl): ValidationErrors | null 
                 <tr>
                   <td class="font-mono font-medium">{{ s.settingKey }}</td>
                   <td class="font-mono text-xs">{{ s.settingValue | json }}</td>
-                  <td class="text-xs text-on-surface-variant">{{ s.updatedAt | date: 'medium' }}</td>
+                  <td class="text-xs text-on-surface-variant">
+                    {{ s.updatedAt | date: 'medium' }}
+                  </td>
                   @if (isOrgAdmin()) {
                     <td>
-                      <button type="button" class="iq-btn iq-btn-secondary py-1 px-2.5 text-xs" (click)="editSetting(s)">
+                      <button
+                        type="button"
+                        class="iq-btn iq-btn-secondary py-1 px-2.5 text-xs"
+                        (click)="editSetting(s)">
                         Edit
                       </button>
                     </td>
@@ -211,7 +220,8 @@ export class OrganizationSettingsComponent implements OnInit {
     this.errorMessage.set(null);
     this.http.get<OrganizationInfo>('/api/v1/organizations/current').subscribe({
       next: (o) => this.org.set(o),
-      error: (err) => this.errorMessage.set(extractApiErrorMessage(err, 'Failed to load organization')),
+      error: (err) =>
+        this.errorMessage.set(extractApiErrorMessage(err, 'Failed to load organization')),
     });
     this.http.get<OrganizationSetting[]>('/api/v1/organizations/current/settings').subscribe({
       next: (list) => this.settings.set(list),
@@ -242,9 +252,12 @@ export class OrganizationSettingsComponent implements OnInit {
     this.feedbackMessage.set(null);
 
     this.http
-      .put<OrganizationSetting>(`/api/v1/organizations/current/settings/${encodeURIComponent(trimmedKey)}`, {
-        value: parsedValue,
-      })
+      .put<OrganizationSetting>(
+        `/api/v1/organizations/current/settings/${encodeURIComponent(trimmedKey)}`,
+        {
+          value: parsedValue,
+        },
+      )
       .subscribe({
         next: (saved) => {
           this.saving.set(false);

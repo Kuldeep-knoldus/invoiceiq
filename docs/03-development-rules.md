@@ -56,10 +56,10 @@
 - Mock network boundaries; do not mock the behavior under test.
 - Include tests for unauthorized and cross-tenant UI states, while recognizing backend enforcement is mandatory.
 
-## 3. Backend — Java 25+ and Spring Boot 4+
+## 3. Backend — Java 21+ and Spring Boot 4+
 
 ### Java standards
-- Use Java 25+ language features where they improve clarity.
+- Use Java 21+ language features where they improve clarity.
 - Use meaningful names and small methods.
 - Prefer immutable value objects/records for suitable DTOs and value types.
 - Use `Optional` for return semantics where appropriate; do not use it indiscriminately for fields or parameters.

@@ -20,6 +20,9 @@ public final class ExtractedInvoiceSchemaValidator {
         if (payload == null) {
             return new ValidationOutcome(ExtractionValidationStatus.INVALID, List.of("payload"));
         }
+        if (Boolean.FALSE.equals(payload.isInvoice())) {
+            return new ValidationOutcome(ExtractionValidationStatus.INVALID, List.of("notAnInvoice"));
+        }
 
         List<String> issues = new ArrayList<>();
         boolean structurallyInvalid = false;

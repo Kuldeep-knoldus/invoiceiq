@@ -117,6 +117,8 @@ export interface PurchaseOrder {
   status: string;
   totalAmount: number;
   lines: PurchaseOrderLine[];
+  generatedInvoiceId?: string | null;
+  generatedInvoiceNumber?: string | null;
 }
 
 export interface MatchResult {
@@ -131,6 +133,7 @@ export interface MatchResult {
 export interface PendingApprovalTask {
   taskId: string;
   approvalRequestId: string;
+  invoiceId: string | null;
   assigneeRoleCode: string | null;
   stepNumber: number;
   status: 'PENDING' | 'COMPLETED' | 'CANCELLED';

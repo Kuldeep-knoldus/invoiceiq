@@ -14,7 +14,7 @@ import java.security.spec.X509EncodedKeySpec;
 import java.util.Base64;
 
 @Component
-public class JwtKeyProvider {
+public final class JwtKeyProvider {
 
     private static final Logger log = LoggerFactory.getLogger(JwtKeyProvider.class);
 

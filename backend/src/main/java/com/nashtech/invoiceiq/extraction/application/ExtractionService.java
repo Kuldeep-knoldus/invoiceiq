@@ -61,6 +61,9 @@ public class ExtractionService implements ExtractionFacade {
 
         return transactionTemplate.execute(ignored -> {
             UUID aiExecutionId = UUID.randomUUID();
+            AiExecutionStatus execStatus = response.errorCategory() != null
+                    ? AiExecutionStatus.FAILED
+                    : AiExecutionStatus.SUCCEEDED;
             aiExecutionRepository.save(new AiExecutionEntity(
                     aiExecutionId,
                     command.organizationId(),
@@ -71,12 +74,12 @@ public class ExtractionService implements ExtractionFacade {
                     response.modelName(),
                     PROMPT_VERSION,
                     SCHEMA_VERSION,
-                    AiExecutionStatus.SUCCEEDED,
+                    execStatus,
                     startedAt,
                     completedAt,
                     response.inputTokens(),
                     response.outputTokens(),
-                    null
+                    response.errorCategory()
             ));
 
             UUID extractionId = UUID.randomUUID();

@@ -27,8 +27,8 @@ If a requested change conflicts with these documents, do not silently choose an 
 
 ## Technology constraints
 - Frontend: Angular 22+ (use the project-pinned version).
-- Backend: Java 25+ and Spring Boot 4+ (use the project-pinned compatible version).
-- AI integration: Spring AI with a configured model provider; initial provider decision must be recorded in configuration/ADR.
+- Backend: Java 21+ and Spring Boot 4+ (use the project-pinned compatible version in `backend/build.gradle`).
+- AI integration: `ModelGateway` (`GeminiModelGateway` via `RestClient` + versioned prompts in `backend/src/main/resources/prompts/`, or Spring AI); initial provider decision must be recorded in configuration/ADR.
 - Persistence: PostgreSQL, Spring Data JPA/Hibernate, QueryDSL for complex dynamic queries.
 - Vector search: PostgreSQL with pgvector only where a real retrieval use case exists.
 - Security: Spring Security; token/session design must be documented and implemented securely.

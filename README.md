@@ -41,11 +41,15 @@ docker compose up -d
 # Backend (Java 21+, Gradle)
 cd backend
 ./gradlew bootRun
+./gradlew spotbugsMain spotbugsTest test
 
 # Frontend (Angular 22+)
 cd frontend
 npm install
 npm start
+npm run lint
+npm test
+npm run build
 ```
 
 ---
