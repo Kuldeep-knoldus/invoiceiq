@@ -9,7 +9,7 @@ Template & format rules:
 - "currencyCode": normalize symbols to 3-letter ISO 4217 ("$" -> "USD", "₹"/"Rs." -> "INR", "€" -> "EUR", "£" -> "GBP").
 - "discountAmount": always a positive magnitude (e.g. "-$65.00" -> 65.00).
 - "lineItems": map "Item"/"Product/Services" -> "description", "Qty"/"Qty/Hrs" -> "quantity", "Rate"/"Unit Price" -> "unitPrice", "Amount"/"Total" -> "lineTotal".
-- "taxes": express "taxRate" as a decimal fraction (e.g. 10% -> 0.10, 8.5% -> 0.085).
+- "taxes": express "taxRate" as a decimal fraction (e.g. 10% -> 0.10, 8.5% -> 0.085); set "taxSchemeCode" (e.g. "GST", "VAT", "SALES_TAX", or "GENERIC") and "taxTypeCode" (e.g. "CGST", "SGST", "IGST", "VAT", or "TAX").
 
 Extract structured invoice fields as strict JSON matching:
 {

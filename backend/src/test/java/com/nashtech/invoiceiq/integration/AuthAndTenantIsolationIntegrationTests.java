@@ -206,28 +206,11 @@ class AuthAndTenantIsolationIntegrationTests extends AbstractIntegrationTest {
                 String tokenB = readField(orgBResult, "accessToken");
                 UUID orgBId = UUID.fromString(readField(orgBResult, "organizationId"));
 
-                // User A writes a setting in Org A
-                mockMvc.perform(put("/api/v1/organizations/current/settings/invoice.tolerance")
-                                .header("Authorization", "Bearer " + tokenA)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("""
-                                                {
-                                                  "value": { "percent": 2.5 }
-                                                }
-                                                """))
-                                .andExpect(status().isOk())
-                                .andExpect(jsonPath("$.settingKey").value("invoice.tolerance"));
-
-                // User B cannot see Org A's organization or settings
+                // User B sees only Org B
                 mockMvc.perform(get("/api/v1/organizations/current")
                                 .header("Authorization", "Bearer " + tokenB))
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.id").value(orgBId.toString()));
-
-                mockMvc.perform(get("/api/v1/organizations/current/settings")
-                                .header("Authorization", "Bearer " + tokenB))
-                                .andExpect(status().isOk())
-                                .andExpect(jsonPath("$").isEmpty());
 
                 // User A cannot switch to Org B without membership
                 mockMvc.perform(post("/api/v1/auth/switch-organization")
@@ -264,22 +247,11 @@ class AuthAndTenantIsolationIntegrationTests extends AbstractIntegrationTest {
 
                 String switchedToken = readField(switchResult, "accessToken");
 
-                // In Org B as FINANCE_OPERATOR, User A can read Org B but cannot update Org B
-                // settings
+                // In Org B as FINANCE_OPERATOR, User A can read Org B
                 mockMvc.perform(get("/api/v1/organizations/current")
                                 .header("Authorization", "Bearer " + switchedToken))
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.id").value(orgBId.toString()));
-
-                mockMvc.perform(put("/api/v1/organizations/current/settings/invoice.tolerance")
-                                .header("Authorization", "Bearer " + switchedToken)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("""
-                                                {
-                                                  "value": { "percent": 5.0 }
-                                                }
-                                                """))
-                                .andExpect(status().isForbidden());
 
                 // Verify PostgreSQL RLS directly on unfiltered SQL + HikariCP connection-pool
                 // reset

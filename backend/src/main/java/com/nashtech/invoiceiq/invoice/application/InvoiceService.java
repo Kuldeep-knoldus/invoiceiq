@@ -179,14 +179,14 @@ public class InvoiceService implements InvoiceFacade {
                             organizationId,
                             invoiceId,
                             li.lineNumber(),
-                            li.description(),
+                            defaultText(li.description(), "Line item", 512),
                             li.vendorItemCode(),
-                            li.quantity(),
+                            li.quantity() != null ? li.quantity() : BigDecimal.ZERO,
                             li.unitOfMeasure(),
-                            li.unitPrice(),
+                            li.unitPrice() != null ? li.unitPrice() : BigDecimal.ZERO,
                             li.discountAmount() != null ? li.discountAmount() : BigDecimal.ZERO,
                             li.taxAmount() != null ? li.taxAmount() : BigDecimal.ZERO,
-                            li.lineTotal()
+                            li.lineTotal() != null ? li.lineTotal() : BigDecimal.ZERO
                     ))
                     .toList();
             lineItemRepository.saveAll(lines);
@@ -199,16 +199,21 @@ public class InvoiceService implements InvoiceFacade {
                             organizationId,
                             invoiceId,
                             null,
-                            t.taxSchemeCode(),
-                            t.taxTypeCode(),
-                            t.taxRate(),
-                            t.taxableAmount(),
-                            t.taxAmount(),
+                            defaultText(t.taxSchemeCode(), "GENERIC", 32),
+                            defaultText(t.taxTypeCode(), "TAX", 32),
+                            t.taxRate() != null ? t.taxRate() : BigDecimal.ZERO,
+                            t.taxableAmount() != null ? t.taxableAmount() : BigDecimal.ZERO,
+                            t.taxAmount() != null ? t.taxAmount() : BigDecimal.ZERO,
                             t.jurisdictionCode()
                     ))
                     .toList();
             taxRepository.saveAll(taxes);
         }
+    }
+
+    private static String defaultText(String value, String fallback, int maxLen) {
+        String text = (value != null && !value.isBlank()) ? value.trim() : fallback;
+        return text.length() <= maxLen ? text : text.substring(0, maxLen);
     }
 
     @Override

@@ -56,10 +56,10 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'settings',
+        path: 'organizations',
         loadComponent: () =>
-          import('./features/settings/organization-settings.component').then(
-            (m) => m.OrganizationSettingsComponent,
+          import('./features/organizations/organizations.component').then(
+            (m) => m.OrganizationsComponent,
           ),
       },
       {

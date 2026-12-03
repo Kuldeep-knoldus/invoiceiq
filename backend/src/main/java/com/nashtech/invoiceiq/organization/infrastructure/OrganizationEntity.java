@@ -72,4 +72,23 @@ public class OrganizationEntity {
         this.createdAt = now;
         this.updatedAt = now;
     }
+
+    public void updateDetails(
+            String name,
+            String defaultCountryCode,
+            String defaultCurrencyCode,
+            String businessTimezone,
+            Instant now
+    ) {
+        this.name = name;
+        this.defaultCountryCode = defaultCountryCode;
+        this.defaultCurrencyCode = defaultCurrencyCode;
+        this.businessTimezone = businessTimezone;
+        this.updatedAt = now;
+    }
+
+    public void archive(Instant now) {
+        this.status = OrganizationStatus.ARCHIVED;
+        this.updatedAt = now;
+    }
 }

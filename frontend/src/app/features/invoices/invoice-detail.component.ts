@@ -480,9 +480,11 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
                 </div>
               }
               @if (isOwnInvoice()) {
-                <div class="mb-3 px-3 py-2 rounded-lg bg-warning-container text-on-warning-container text-xs">
+                <div
+                  class="mb-3 px-3 py-2 rounded-lg bg-warning-container text-on-warning-container text-xs">
                   @if (isAdmin()) {
-                    You uploaded this invoice. Standard approval is blocked by separation of duties; as
+                    You uploaded this invoice. Standard approval is blocked by separation of duties;
+                    as
                     <strong>ADMIN</strong> you can Force Approve with a mandatory override reason.
                   } @else {
                     You uploaded this invoice. Another ADMIN or MANAGER must approve it.

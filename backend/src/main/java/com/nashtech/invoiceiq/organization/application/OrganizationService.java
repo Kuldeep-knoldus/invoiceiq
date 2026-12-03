@@ -4,19 +4,15 @@ import com.nashtech.invoiceiq.common.application.ConflictException;
 import com.nashtech.invoiceiq.common.application.ForbiddenException;
 import com.nashtech.invoiceiq.common.application.ResourceNotFoundException;
 import com.nashtech.invoiceiq.common.application.TenantContext;
-import com.nashtech.invoiceiq.common.domain.AuthenticatedPrincipal;
 import com.nashtech.invoiceiq.organization.domain.OrganizationStatus;
 import com.nashtech.invoiceiq.organization.infrastructure.OrganizationEntity;
 import com.nashtech.invoiceiq.organization.infrastructure.OrganizationJpaRepository;
-import com.nashtech.invoiceiq.organization.infrastructure.OrganizationSettingEntity;
-import com.nashtech.invoiceiq.organization.infrastructure.OrganizationSettingJpaRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.Collection;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -28,7 +24,6 @@ import java.util.stream.Collectors;
 public class OrganizationService implements OrganizationFacade {
 
     private final OrganizationJpaRepository organizationRepository;
-    private final OrganizationSettingJpaRepository settingRepository;
 
     @Override
     @Transactional
@@ -88,37 +83,43 @@ public class OrganizationService implements OrganizationFacade {
         return requireActiveOrganization(organizationId);
     }
 
-    @Transactional(readOnly = true)
-    public List<OrganizationSettingView> getCurrentSettings() {
-        UUID organizationId = TenantContext.requireOrganizationId();
-        return settingRepository.findAllByOrganizationIdOrderBySettingKeyAsc(organizationId).stream()
-                .map(OrganizationService::toSettingView)
-                .toList();
+    @Override
+    @Transactional
+    public OrganizationInfo updateOrganization(
+            UUID organizationId,
+            String name,
+            String defaultCountryCode,
+            String defaultCurrencyCode,
+            String businessTimezone
+    ) {
+        OrganizationEntity entity = organizationRepository.findById(organizationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Organization not found"));
+        if (entity.getStatus() != OrganizationStatus.ACTIVE) {
+            throw new ConflictException("Only active organizations can be updated");
+        }
+        String countryCode = defaultCountryCode != null && !defaultCountryCode.isBlank()
+                ? defaultCountryCode.trim().toUpperCase(Locale.ROOT)
+                : entity.getDefaultCountryCode();
+        String currencyCode = defaultCurrencyCode != null && !defaultCurrencyCode.isBlank()
+                ? defaultCurrencyCode.trim().toUpperCase(Locale.ROOT)
+                : entity.getDefaultCurrencyCode();
+        String timezone = businessTimezone != null && !businessTimezone.isBlank()
+                ? businessTimezone.trim()
+                : entity.getBusinessTimezone();
+        entity.updateDetails(name.trim(), countryCode, currencyCode, timezone, Instant.now());
+        return toInfo(organizationRepository.save(entity));
     }
 
+    @Override
     @Transactional
-    public OrganizationSettingView upsertSetting(String settingKey, Map<String, Object> settingValue) {
-        AuthenticatedPrincipal principal = TenantContext.requirePrincipal();
-        UUID organizationId = principal.organizationId();
-        String normalizedKey = settingKey.trim();
-        Instant now = Instant.now();
-
-        OrganizationSettingEntity entity = settingRepository
-                .findByOrganizationIdAndSettingKey(organizationId, normalizedKey)
-                .map(existing -> {
-                    existing.updateValue(settingValue, principal.userId(), now);
-                    return existing;
-                })
-                .orElseGet(() -> new OrganizationSettingEntity(
-                        UUID.randomUUID(),
-                        organizationId,
-                        normalizedKey,
-                        settingValue,
-                        principal.userId(),
-                        now
-                ));
-
-        return toSettingView(settingRepository.save(entity));
+    public void archiveOrganization(UUID organizationId) {
+        OrganizationEntity entity = organizationRepository.findById(organizationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Organization not found"));
+        if (entity.getStatus() == OrganizationStatus.ARCHIVED) {
+            return;
+        }
+        entity.archive(Instant.now());
+        organizationRepository.save(entity);
     }
 
     private static OrganizationInfo toInfo(OrganizationEntity entity) {
@@ -130,16 +131,6 @@ public class OrganizationService implements OrganizationFacade {
                 entity.getDefaultCurrencyCode(),
                 entity.getBusinessTimezone(),
                 entity.getStatus()
-        );
-    }
-
-    private static OrganizationSettingView toSettingView(OrganizationSettingEntity entity) {
-        return new OrganizationSettingView(
-                entity.getId(),
-                entity.getSettingKey(),
-                entity.getSettingValueJson(),
-                entity.getUpdatedBy(),
-                entity.getUpdatedAt()
         );
     }
 }

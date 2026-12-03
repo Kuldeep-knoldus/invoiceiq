@@ -86,12 +86,9 @@ export interface OrganizationInfo {
   status: string;
 }
 
-export interface OrganizationSetting {
-  id: string;
-  settingKey: string;
-  settingValue: Record<string, unknown>;
-  updatedBy: string | null;
-  updatedAt: string;
+export interface ManagedOrganization extends OrganizationInfo {
+  role: 'USER' | 'MANAGER' | 'ADMIN';
+  active: boolean;
 }
 
 export interface PurchaseOrderLine {

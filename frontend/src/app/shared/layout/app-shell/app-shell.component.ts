@@ -111,9 +111,14 @@ import { UploadInvoiceModalComponent } from '../../components/upload-invoice-mod
               >
               <span>Notifications</span>
             </a>
-            <a routerLink="/settings" routerLinkActive="iq-nav-link-active" class="iq-nav-link">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
-              <span>Org &amp; Settings</span>
+            <a
+              routerLink="/organizations"
+              routerLinkActive="iq-nav-link-active"
+              class="iq-nav-link">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true"
+                >corporate_fare</span
+              >
+              <span>Organizations</span>
             </a>
             @if (canManageUsers()) {
               <a routerLink="/users" routerLinkActive="iq-nav-link-active" class="iq-nav-link">

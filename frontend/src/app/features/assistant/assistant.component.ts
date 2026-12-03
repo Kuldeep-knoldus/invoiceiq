@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { extractApiErrorMessage } from '../../core/api/api-error.util';
 import { AssistantResponse } from '../../core/api/api.models';
@@ -65,7 +65,9 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
             <span>Range: {{ res.appliedFromDate }} → {{ res.appliedToDate }}</span>
             <span>Tools: {{ res.toolsUsed.join(', ') }}</span>
           </div>
-          <p class="m-0 text-sm leading-6">{{ res.answer }}</p>
+          <div
+            class="text-sm leading-6 text-on-surface flex flex-col gap-2"
+            [innerHTML]="formattedAnswer()"></div>
 
           @if (res.data.length > 0) {
             <div class="iq-table-wrap">
@@ -110,6 +112,7 @@ export class AssistantComponent {
   readonly loading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly response = signal<AssistantResponse | null>(null);
+  readonly formattedAnswer = computed(() => formatAssistantAnswer(this.response()?.answer ?? ''));
 
   ask(): void {
     if (!this.question.trim() || this.loading()) {
@@ -134,4 +137,50 @@ export class AssistantComponent {
         },
       });
   }
+}
+
+export function formatAssistantAnswer(raw: string): string {
+  if (!raw) {
+    return '';
+  }
+  const escaped = raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+  const formatInline = (text: string): string =>
+    text
+      .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+      .replace(
+        /`([^`]+)`/g,
+        '<code class="px-1 py-0.5 rounded bg-surface-container font-mono text-xs">$1</code>',
+      );
+
+  const lines = escaped.split(/\r?\n/);
+  const blocks: string[] = [];
+  let listItems: string[] = [];
+
+  const flushList = (): void => {
+    if (listItems.length > 0) {
+      blocks.push(`<ul class="m-0 pl-5 list-disc flex flex-col gap-1">${listItems.join('')}</ul>`);
+      listItems = [];
+    }
+  };
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    const bulletMatch = /^[-*]\s+(.+)$/.exec(trimmed);
+    if (bulletMatch) {
+      listItems.push(`<li>${formatInline(bulletMatch[1])}</li>`);
+    } else {
+      flushList();
+      if (trimmed.length > 0) {
+        blocks.push(`<p class="m-0">${formatInline(trimmed)}</p>`);
+      }
+    }
+  }
+  flushList();
+  return blocks.join('');
 }
