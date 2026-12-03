@@ -34,7 +34,7 @@ If a requested change conflicts with these documents, do not silently choose an 
 - Security: Spring Security; token/session design must be documented and implemented securely.
 - Migrations: Liquibase (`db.changelog-master.yaml` with `base.sql` baseline + incremental changesets).
 - Cloud: Google Cloud Platform. Preferred services: Cloud Run, Cloud SQL for PostgreSQL, Cloud Storage, Secret Manager, Artifact Registry, Cloud Build, Cloud Logging and Cloud Monitoring.
-- Build: Maven; containerization: Docker.
+- Build: Gradle; containerization: Docker.
 - No Kafka or Redis in the initial MVP. Do not add them without a documented requirement and an approved ADR.
 - Background processing must be durable and retryable. Do not rely on in-memory Spring application events as the only record or delivery mechanism for critical work.
 

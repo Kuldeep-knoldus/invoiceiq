@@ -38,9 +38,9 @@ docker compose up -d
 ### 3. Run Backend & Frontend
 
 ```bash
-# Backend (Java 21+, Maven)
+# Backend (Java 21+, Gradle)
 cd backend
-./mvnw spring-boot:run
+./gradlew bootRun
 
 # Frontend (Angular 22+)
 cd frontend

@@ -8,8 +8,8 @@
 InvoiceIQ uses Spring Boot 4+ (`jakarta.persistence.*`) and requires QueryDSL for dynamic invoice filtering, PO matching queries, and reporting projections. Legacy `com.querydsl` artifacts default to `javax.persistence` unless configured with the `:jakarta` classifier or a Jakarta-native fork, which causes annotation processing and compile failures.
 
 ## Decision
-Use **Jakarta-compatible QueryDSL artifacts** (`com.querydsl:querydsl-jpa` with `<classifier>jakarta</classifier>` and `com.querydsl:querydsl-apt` with `<classifier>jakarta</classifier>`, or the maintained OpenFeign QueryDSL Jakarta release, pinned in `pom.xml`):
-1. Configure Maven annotation processing (`maven-compiler-plugin` / `apt-maven-plugin`) to generate `Q*` classes strictly within persistence/query packages.
+Use **Jakarta-compatible QueryDSL artifacts** (`com.querydsl:querydsl-jpa` with `:jakarta` classifier and `com.querydsl:querydsl-apt` with `:jakarta` classifier, or the maintained OpenFeign QueryDSL Jakarta release, pinned in `build.gradle`):
+1. Configure Gradle annotation processing (`annotationProcessor`) to generate `Q*` classes strictly within persistence/query packages.
 2. Keep QueryDSL predicates and `JPAQueryFactory` usage encapsulated inside `*QueryRepository` adapters in `infrastructure/`.
 3. Never expose generated `Q*` types to `domain/`, `application/`, or `api/` layers.
 4. Every QueryDSL query on tenant-owned tables must accept and apply `organizationId` from trusted context.
@@ -20,4 +20,4 @@ Use **Jakarta-compatible QueryDSL artifacts** (`com.querydsl:querydsl-jpa` with 
 
 ## Consequences
 - **Positive:** Type-safe dynamic queries and DTO projections compatible with Spring Boot 4+ / Hibernate.
-- **Negative:** Requires careful `pom.xml` annotation processor alignment when upgrading Spring Boot / Hibernate versions.
+- **Negative:** Requires careful `build.gradle` annotation processor alignment when upgrading Spring Boot / Hibernate versions.
