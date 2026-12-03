@@ -5,8 +5,7 @@ Thumbs.db
 *.iml
 *.iws
 *.ipr
-.vscode/*
-!.vscode/extensions.json
+.vscode/
 .settings/
 .classpath
 .project
@@ -31,3 +30,4 @@ frontend/node_modules/
 frontend/dist/
 frontend/.angular/
 frontend/coverage/
+package-lock.json
