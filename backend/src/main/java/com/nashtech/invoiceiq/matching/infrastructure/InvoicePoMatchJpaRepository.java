@@ -1,0 +1,8 @@
+package com.nashtech.invoiceiq.matching.infrastructure;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.UUID;
+
+public interface InvoicePoMatchJpaRepository extends JpaRepository<InvoicePoMatchEntity, UUID> {
+}

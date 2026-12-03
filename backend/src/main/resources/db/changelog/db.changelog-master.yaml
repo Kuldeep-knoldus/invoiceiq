@@ -1,0 +1,15 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/base.sql
+  - include:
+      file: db/changelog/changes/001-force-rls.sql
+  - include:
+      file: db/changelog/changes/002-vendor-document-invoice-processing-audit.sql
+  - include:
+      file: db/changelog/changes/003-extraction-validation-duplicate.sql
+  - include:
+      file: db/changelog/changes/004-po-matching-approval.sql
+  - include:
+      file: db/changelog/changes/005-notification-and-field-correction.sql
+  - include:
+      file: db/changelog/changes/006-simplify-roles.sql

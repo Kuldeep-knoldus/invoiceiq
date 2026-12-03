@@ -1,0 +1,62 @@
+spring:
+  application:
+    name: invoiceiq
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/invoiceiq}
+    username: ${DB_USERNAME:invoiceiq}
+    password: ${DB_PASSWORD:invoiceiq_dev_password}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 21MB
+
+# -----------------------------------------------------------------------------
+# InvoiceIQ Domain Configuration (All overrides via Environment Variables)
+# -----------------------------------------------------------------------------
+invoiceiq:
+  worker:
+    enabled: ${WORKER_ENABLED:true}
+    poll-interval-ms: ${WORKER_POLL_INTERVAL_MS:3000}
+
+  storage:
+    local-root: ${STORAGE_LOCAL_ROOT:./data/documents}
+    bucket-name: ${STORAGE_BUCKET_NAME:local-invoiceiq-documents}
+
+  ai:
+    provider: ${AI_PROVIDER:gemini}
+    base-url: ${AI_BASE_URL:https://generativelanguage.googleapis.com}
+    api-key: ${GEMINI_API_KEY:}
+    model: ${AI_MODEL:gemini-2.5-flash}
+    temperature: ${AI_TEMPERATURE:0.0}
+    timeout-seconds: ${AI_TIMEOUT_SECONDS:45}
+    max-tokens: ${AI_MAX_TOKENS:2048}
+
+  security:
+    jwt:
+      issuer: ${JWT_ISSUER:https://api.invoiceiq.local}
+      audience: ${JWT_AUDIENCE:invoiceiq-api}
+      key-id: ${JWT_KEY_ID:invoiceiq-dev-1}
+      access-token-ttl: ${JWT_ACCESS_TTL:15m}
+      refresh-token-ttl: ${JWT_REFRESH_TTL:7d}
+      require-configured-keys: ${JWT_REQUIRE_CONFIGURED_KEYS:false}
+      public-key-pem: ${JWT_PUBLIC_KEY_PEM:}
+      private-key-pem: ${JWT_PRIVATE_KEY_PEM:}
+    cookie:
+      refresh-token-name: ${REFRESH_COOKIE_NAME:invoiceiq_refresh_token}
+      secure: ${REFRESH_COOKIE_SECURE:false}
+      same-site: ${REFRESH_COOKIE_SAME_SITE:Lax}

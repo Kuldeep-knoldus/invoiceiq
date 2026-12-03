@@ -1,0 +1,412 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Platform Admin — Tenant Lifecycle &amp; Roles — InvoiceIQ</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#166534',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#004549',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F5E63',
+        'light-on-primary-container': '#92D5DA',
+        'light-secondary': '#AC3400',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FD6B36',
+        'light-on-secondary-container': '#5D1900',
+        'light-tertiary': '#5E330F',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#7A4924',
+        'light-on-tertiary-container': '#FFBB8D',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F4F9F9',
+        'light-on-background': '#191C1C',
+        'light-surface': '#F4F9F9',
+        'light-surface-dim': '#D8DADA',
+        'light-surface-bright': '#F8FAF9',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EDF3F3',
+        'light-surface-container': '#E6EEEE',
+        'light-surface-container-high': '#DEE7E7',
+        'light-surface-container-highest': '#D5DFDF',
+        'light-on-surface': '#191C1C',
+        'light-surface-variant': '#DBE4E5',
+        'light-on-surface-variant': '#3F4849',
+        'light-outline': '#6F7979',
+        'light-outline-variant': '#BFC8C9',
+        'light-inverse-surface': '#2E3131',
+        'light-inverse-on-surface': '#EFF1F1',
+        'light-inverse-primary': '#8FD2D7',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#8FD2D7',
+        'dark-on-primary': '#00363A',
+        'dark-primary-container': '#0F5E63',
+        'dark-on-primary-container': '#92D5DA',
+        'dark-secondary': '#FFB59D',
+        'dark-on-secondary': '#5D1800',
+        'dark-secondary-container': '#B43700',
+        'dark-on-secondary-container': '#FFD8CC',
+        'dark-tertiary': '#FBB88A',
+        'dark-on-tertiary': '#4E2603',
+        'dark-tertiary-container': '#7A4924',
+        'dark-on-tertiary-container': '#FFBB8D',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111414',
+        'dark-on-background': '#E1E3E3',
+        'dark-surface': '#111414',
+        'dark-surface-dim': '#111414',
+        'dark-surface-bright': '#363A3A',
+        'dark-surface-container-lowest': '#0B0F0F',
+        'dark-surface-container-low': '#191C1C',
+        'dark-surface-container': '#1D2020',
+        'dark-surface-container-high': '#272B2B',
+        'dark-surface-container-highest': '#323536',
+        'dark-on-surface': '#E1E3E3',
+        'dark-surface-variant': '#3F4849',
+        'dark-on-surface-variant': '#BFC8C9',
+        'dark-outline': '#899393',
+        'dark-outline-variant': '#3F4849',
+        'dark-inverse-surface': '#E1E3E3',
+        'dark-inverse-on-surface': '#2E3131',
+        'dark-inverse-primary': '#1F686D',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"IBM Plex Sans"', 'sans-serif'],
+        'body': ['"IBM Plex Sans"', 'sans-serif'],
+        'label': ['"IBM Plex Sans"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.75px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[1024px] flex bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Platform-Level Sidebar Rail -->
+    <aside class="w-[240px] shrink-0 bg-light-surface-container-low border-r border-light-outline-variant/60 min-h-[1024px] hidden lg:flex flex-col justify-between p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <!-- Brand & Platform Scope -->
+        <div class="flex flex-col gap-gutter-sm px-2 pt-1">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-8 h-8 rounded bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">admin_panel_settings</span>
+            </div>
+            <span class="font-headline text-title-lg text-light-on-surface tracking-tight" data-design-text-token="title-lg">InvoiceIQ</span>
+          </div>
+          <div class="px-2.5 py-1.5 rounded bg-light-surface-container border border-light-outline-variant/50 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-label text-label-md text-light-on-surface truncate" data-design-text-token="label-md">Platform Console</p>
+              <p class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">GLOBAL-CONTROL</p>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-light-primary shrink-0" aria-hidden="true">shield</span>
+          </div>
+        </div>
+
+        <!-- Platform Navigation -->
+        <nav aria-label="Platform navigation" class="flex flex-col gap-1">
+          <a href="#tenants" class="flex items-center justify-between gap-gutter-sm px-3 py-2 rounded bg-light-primary text-light-on-primary transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">domain</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Tenants</span>
+            </span>
+          </a>
+          <a href="#roles" class="flex items-center justify-between gap-gutter-sm px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">policy</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Role Policies</span>
+            </span>
+          </a>
+          <a href="#ai-config" class="flex items-center justify-between gap-gutter-sm px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">memory</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">AI &amp; Models</span>
+            </span>
+          </a>
+          <a href="#security" class="flex items-center justify-between gap-gutter-sm px-3 py-2 rounded text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">security</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Security &amp; RLS</span>
+            </span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Platform Admin Identity Footer -->
+      <div class="pt-gutter-md border-t border-light-outline-variant/60 flex items-center gap-gutter-sm px-2">
+        <div class="w-8 h-8 rounded-full bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+          <span class="font-label text-label-md" data-design-text-token="label-md">SR</span>
+        </div>
+        <div class="min-w-0">
+          <p class="font-label text-label-md text-light-on-surface truncate" data-design-text-token="label-md">Siddharth Rao</p>
+          <p class="font-mono text-mono-sm text-light-on-surface-variant truncate" data-design-text-token="mono-sm">PLATFORM_ADMIN</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Platform Workspace -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Header -->
+      <header class="bg-light-surface-container-lowest border-b border-light-outline-variant/60 px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-1">
+          <h1 class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">Platform Administration</h1>
+          <div class="flex flex-wrap items-center gap-gutter-sm text-light-on-surface-variant">
+            <span class="inline-flex items-center gap-1 font-body text-body-sm text-light-secondary" data-design-text-token="body-sm">
+              <span class="material-symbols-outlined text-[15px]" aria-hidden="true">visibility_off</span>
+              <span>Tenant Financial Data Restricted by Policy</span>
+            </span>
+            <span aria-hidden="true" class="text-light-outline-variant">·</span>
+            <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">Vertex AI: asia-south1</span>
+          </div>
+        </div>
+
+        <!-- COMPONENT: button-with-icon -->
+        <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-4 py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_business</span>
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Onboard Tenant</span>
+        </button>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-gutter-lg max-w-[1440px] w-full mx-auto flex flex-col gap-section">
+
+        <!-- Platform Status Strip -->
+        <section aria-label="Platform overview" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
+          <article class="bg-light-surface-container-lowest rounded-md p-gutter-md border border-light-outline-variant/60 flex flex-col gap-1">
+            <p class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Active Tenants</p>
+            <p class="font-headline text-headline-lg text-light-on-surface tabular-nums" data-design-text-token="headline-lg">12</p>
+          </article>
+          <article class="bg-light-surface-container-lowest rounded-md p-gutter-md border border-light-outline-variant/60 flex flex-col gap-1">
+            <p class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Tenant Isolation</p>
+            <p class="font-title text-title-lg text-success mt-1" data-design-text-token="title-lg">PostgreSQL RLS Active</p>
+          </article>
+          <article class="bg-light-surface-container-lowest rounded-md p-gutter-md border border-light-outline-variant/60 flex flex-col gap-1">
+            <p class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">AI Provider</p>
+            <p class="font-title text-title-lg text-light-on-surface mt-1" data-design-text-token="title-lg">Gemini · Zero-Training</p>
+          </article>
+          <article class="bg-light-surface-container-lowest rounded-md p-gutter-md border border-light-outline-variant/60 flex flex-col gap-1">
+            <p class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Auth Model</p>
+            <p class="font-title text-title-lg text-light-on-surface mt-1" data-design-text-token="title-lg">JWT (15m) + Rotation</p>
+          </article>
+        </section>
+
+        <!-- Tabs: Tenant Lifecycle vs. All 6 Role Policies -->
+        <div class="bg-light-surface-container-lowest rounded-md border border-light-outline-variant/60 p-1.5 flex flex-wrap items-center gap-1 self-start" role="tablist" aria-label="Platform sections">
+          <button type="button" role="tab" aria-selected="true" data-plat-tab="panel-tenants" class="plat-tab px-3 py-1.5 rounded bg-light-primary text-light-on-primary font-label text-label-md transition-colors duration-state-change">Tenant Lifecycle (4)</button>
+          <button type="button" role="tab" aria-selected="false" data-plat-tab="panel-roles" class="plat-tab px-3 py-1.5 rounded text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-md transition-colors duration-state-change">Authorization Matrix (6 Roles)</button>
+        </div>
+
+        <!-- Panel 1: Tenant Lifecycle -->
+        <section id="panel-tenants" class="plat-panel bg-light-surface-container-lowest rounded-md border border-light-outline-variant/60 overflow-hidden">
+          <div class="w-full overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant/60">
+                <tr>
+                  <th scope="col" class="px-3 py-2.5 font-label text-label-md text-light-on-surface-variant whitespace-nowrap">Tenant ID</th>
+                  <th scope="col" class="px-3 py-2.5 font-label text-label-md text-light-on-surface-variant whitespace-nowrap">Organization</th>
+                  <th scope="col" class="px-3 py-2.5 font-label text-label-md text-light-on-surface-variant whitespace-nowrap">Jurisdiction</th>
+                  <th scope="col" class="px-3 py-2.5 text-right font-label text-label-md text-light-on-surface-variant whitespace-nowrap">Users</th>
+                  <th scope="col" class="px-3 py-2.5 font-label text-label-md text-light-on-surface-variant whitespace-nowrap">Lifecycle</th>
+                  <th scope="col" class="px-3 py-2.5 font-label text-label-md text-light-on-surface-variant whitespace-nowrap">Financial Data</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant/40">
+                <tr class="hover:bg-light-surface-container-low/60">
+                  <td class="px-3 py-2.5 font-mono text-mono-md text-light-on-surface whitespace-nowrap">ORG-IN-042</td>
+                  <td class="px-3 py-2.5 font-title text-title-md text-light-on-surface">Bharat Forge Ltd</td>
+                  <td class="px-3 py-2.5 font-body text-body-md">India GST (INR)</td>
+                  <td class="px-3 py-2.5 text-right font-mono text-mono-sm tabular-nums">18</td>
+                  <td class="px-3 py-2.5"><span class="inline-flex px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Active</span></td>
+                  <td class="px-3 py-2.5 font-mono text-mono-sm text-light-on-surface-variant">Masked (Policy)</td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low/60">
+                  <td class="px-3 py-2.5 font-mono text-mono-md text-light-on-surface whitespace-nowrap">ORG-IN-019</td>
+                  <td class="px-3 py-2.5 font-title text-title-md text-light-on-surface">Tata Precision Tools</td>
+                  <td class="px-3 py-2.5 font-body text-body-md">India GST (INR)</td>
+                  <td class="px-3 py-2.5 text-right font-mono text-mono-sm tabular-nums">42</td>
+                  <td class="px-3 py-2.5"><span class="inline-flex px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Active</span></td>
+                  <td class="px-3 py-2.5 font-mono text-mono-sm text-light-on-surface-variant">Masked (Policy)</td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low/60">
+                  <td class="px-3 py-2.5 font-mono text-mono-md text-light-on-surface whitespace-nowrap">ORG-IN-055</td>
+                  <td class="px-3 py-2.5 font-title text-title-md text-light-on-surface">Coastal Agro Exports</td>
+                  <td class="px-3 py-2.5 font-body text-body-md">India GST (INR)</td>
+                  <td class="px-3 py-2.5 text-right font-mono text-mono-sm tabular-nums">5</td>
+                  <td class="px-3 py-2.5"><span class="inline-flex px-2.5 py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-sm">Onboarding</span></td>
+                  <td class="px-3 py-2.5 font-mono text-mono-sm text-light-on-surface-variant">Masked (Policy)</td>
+                </tr>
+                <tr class="hover:bg-light-surface-container-low/60">
+                  <td class="px-3 py-2.5 font-mono text-mono-md text-light-on-surface whitespace-nowrap">ORG-IN-061</td>
+                  <td class="px-3 py-2.5 font-title text-title-md text-light-on-surface">Deccan Mobility</td>
+                  <td class="px-3 py-2.5 font-body text-body-md">India GST (INR)</td>
+                  <td class="px-3 py-2.5 text-right font-mono text-mono-sm tabular-nums">9</td>
+                  <td class="px-3 py-2.5"><span class="inline-flex px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Suspended</span></td>
+                  <td class="px-3 py-2.5 font-mono text-mono-sm text-light-on-surface-variant">Masked (Policy)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Panel 2: All 6 Roles Authorization Matrix -->
+        <section id="panel-roles" class="plat-panel hidden bg-light-surface-container-lowest rounded-md border border-light-outline-variant/60 overflow-hidden">
+          <div class="w-full overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant/60">
+                <tr>
+                  <th scope="col" class="px-3 py-2.5 font-label text-label-md text-light-on-surface-variant whitespace-nowrap">Role</th>
+                  <th scope="col" class="px-3 py-2.5 font-label text-label-md text-light-on-surface-variant whitespace-nowrap">Scope</th>
+                  <th scope="col" class="px-3 py-2.5 font-label text-label-md text-light-on-surface-variant whitespace-nowrap">Core Capabilities</th>
+                  <th scope="col" class="px-3 py-2.5 font-label text-label-md text-light-on-surface-variant whitespace-nowrap">Explicit Guardrail</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-outline-variant/40">
+                <tr>
+                  <td class="px-3 py-2.5 font-mono text-mono-sm text-light-primary">PLATFORM_ADMIN</td>
+                  <td class="px-3 py-2.5 font-body text-body-md">Platform</td>
+                  <td class="px-3 py-2.5 font-body text-body-md">Tenant lifecycle, global model &amp; auth config</td>
+                  <td class="px-3 py-2.5 font-body text-body-sm text-light-on-surface-variant">Cannot access tenant financial data</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5 font-mono text-mono-sm text-light-primary">ORG_ADMIN</td>
+                  <td class="px-3 py-2.5 font-body text-body-md">Tenant</td>
+                  <td class="px-3 py-2.5 font-body text-body-md">Users, roles, vendors, tax &amp; tolerance config</td>
+                  <td class="px-3 py-2.5 font-body text-body-sm text-light-on-surface-variant">Enforces separation of duties</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5 font-mono text-mono-sm text-light-primary">FINANCE_OPERATOR</td>
+                  <td class="px-3 py-2.5 font-body text-body-md">Tenant</td>
+                  <td class="px-3 py-2.5 font-body text-body-md">Upload invoices, manage POs, retry jobs</td>
+                  <td class="px-3 py-2.5 font-body text-body-sm text-light-on-surface-variant">Cannot self-approve uploaded invoices</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5 font-mono text-mono-sm text-light-primary">REVIEWER</td>
+                  <td class="px-3 py-2.5 font-body text-body-md">Tenant</td>
+                  <td class="px-3 py-2.5 font-body text-body-md">Resolve extraction, duplicate &amp; PO exceptions</td>
+                  <td class="px-3 py-2.5 font-body text-body-sm text-light-on-surface-variant">Cannot approve or initiate payment</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5 font-mono text-mono-sm text-light-primary">APPROVER</td>
+                  <td class="px-3 py-2.5 font-body text-body-md">Tenant</td>
+                  <td class="px-3 py-2.5 font-body text-body-md">Approve or reject within authority threshold</td>
+                  <td class="px-3 py-2.5 font-body text-body-sm text-light-on-surface-variant">No self-approval; no payment execution</td>
+                </tr>
+                <tr>
+                  <td class="px-3 py-2.5 font-mono text-mono-sm text-light-primary">AUDITOR</td>
+                  <td class="px-3 py-2.5 font-body text-body-md">Tenant</td>
+                  <td class="px-3 py-2.5 font-body text-body-md">Read-only inspection of invoices &amp; audit trail</td>
+                  <td class="px-3 py-2.5 font-body text-body-sm text-light-on-surface-variant">Strictly read-only; no mutations</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tabs = Array.from(document.querySelectorAll('.plat-tab'));
+      const panels = Array.from(document.querySelectorAll('.plat-panel'));
+      tabs.forEach((t) => {
+        t.addEventListener('click', () => {
+          const target = t.getAttribute('data-plat-tab');
+          tabs.forEach((x) => {
+            const a = x === t;
+            x.setAttribute('aria-selected', a ? 'true' : 'false');
+            x.classList.toggle('bg-light-primary', a);
+            x.classList.toggle('text-light-on-primary', a);
+            x.classList.toggle('text-light-on-surface-variant', !a);
+          });
+          panels.forEach((p) => p.classList.toggle('hidden', p.id !== target));
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
