@@ -1,3 +1,7 @@
+import com.github.spotbugs.snom.Confidence
+import com.github.spotbugs.snom.Effort
+import com.github.spotbugs.snom.SpotBugsTask
+
 plugins {
 	id 'java'
 	id 'org.springframework.boot' version '4.2.0'
@@ -58,14 +62,20 @@ tasks.named('test') {
 }
 
 spotbugs {
-	effort = com.github.spotbugs.snom.Effort.valueOf('DEFAULT')
-	reportLevel = com.github.spotbugs.snom.Confidence.valueOf('MEDIUM')
+	effort = Effort.valueOf('DEFAULT')
+	reportLevel = Confidence.valueOf('MEDIUM')
 	excludeFilter = file('config/spotbugs/exclude.xml')
 }
 
-tasks.withType(com.github.spotbugs.snom.SpotBugsTask).configureEach {
+tasks.withType(SpotBugsTask).configureEach {
 	reports {
 		html.required = true
 		xml.required = false
 	}
+}
+
+tasks.register('spotbugs') {
+	group = 'verification'
+	description = 'Runs SpotBugs static analysis on main and test sources.'
+	dependsOn 'spotbugsMain', 'spotbugsTest'
 }

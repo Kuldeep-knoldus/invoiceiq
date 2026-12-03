@@ -1,11 +1,11 @@
 package com.nashtech.invoiceiq.extraction.infrastructure;
 
 import com.nashtech.invoiceiq.common.infrastructure.AiProperties;
+import com.nashtech.invoiceiq.common.infrastructure.PromptLoader;
 import com.nashtech.invoiceiq.extraction.application.ModelGateway;
 import com.nashtech.invoiceiq.extraction.domain.ExtractedInvoicePayload;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
@@ -16,8 +16,6 @@ import org.springframework.web.client.RestClient;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -37,16 +35,7 @@ import java.util.Map;
 public class GeminiModelGateway implements ModelGateway {
 
     private static final String EXTRACTION_PROMPT_RESOURCE = "prompts/invoice-extraction-v1.txt";
-    private static final String EXTRACTION_PROMPT = loadPrompt(EXTRACTION_PROMPT_RESOURCE);
-
-    private static String loadPrompt(String resourcePath) {
-        ClassPathResource resource = new ClassPathResource(resourcePath);
-        try (InputStream in = resource.getInputStream()) {
-            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
-        } catch (IOException ex) {
-            throw new IllegalStateException("Failed to load prompt resource: " + resourcePath, ex);
-        }
-    }
+    private static final String EXTRACTION_PROMPT = PromptLoader.load(EXTRACTION_PROMPT_RESOURCE);
 
     private final AiProperties aiProperties;
     private final ObjectMapper objectMapper;
