@@ -172,13 +172,13 @@ class InvoiceProcessingPipelineIntegrationTests extends AbstractIntegrationTest 
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "email": "%s",
+                                  "email": "{{EMAIL}}",
                                   "password": "StrongPassword!123",
                                   "displayName": "Admin",
-                                  "organizationName": "Org %s",
-                                  "organizationSlug": "%s"
+                                  "organizationName": "Org {{SLUG}}",
+                                  "organizationSlug": "{{SLUG}}"
                                 }
-                                """.formatted(email, slug, slug)))
+                                """.replace("{{EMAIL}}", email).replace("{{SLUG}}", slug)))
                 .andExpect(status().isCreated())
                 .andReturn();
         return readField(result, "accessToken");

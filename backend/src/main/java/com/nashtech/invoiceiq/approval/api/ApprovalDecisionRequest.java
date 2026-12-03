@@ -6,6 +6,10 @@ import jakarta.validation.constraints.Size;
 
 public record ApprovalDecisionRequest(
         @NotNull ApprovalDecisionType decision,
-        @Size(max = 1024) String reason
+        @Size(max = 1024) String reason,
+        boolean forceOverride
 ) {
+    public ApprovalDecisionRequest(ApprovalDecisionType decision, String reason) {
+        this(decision, reason, false);
+    }
 }

@@ -4,8 +4,10 @@ import com.nashtech.invoiceiq.analytics.application.AnalyticsService;
 import com.nashtech.invoiceiq.common.application.TenantContext;
 import com.nashtech.invoiceiq.common.domain.AuthenticatedPrincipal;
 import com.nashtech.invoiceiq.common.infrastructure.AiProperties;
+import com.nashtech.invoiceiq.common.infrastructure.PromptLoader;
 import com.nashtech.invoiceiq.invoice.application.InvoiceFacade;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
@@ -27,6 +29,9 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 public class AiAssistantService {
+
+    private static final String ASSISTANT_PROMPT_RESOURCE = "prompts/financial-assistant-v1.txt";
+    private static final String ASSISTANT_PROMPT_TEMPLATE = PromptLoader.load(ASSISTANT_PROMPT_RESOURCE);
 
     private final AnalyticsService analyticsService;
     private final AiProperties aiProperties;
@@ -93,24 +98,7 @@ public class AiAssistantService {
         try {
             log.info("Calling Gemini Financial Q&A [model={}]", aiProperties.model());
             String contextJson = objectMapper.writeValueAsString(dashboard);
-            String prompt = """
-                    You are a concise Accounts Payable financial assistant.
-                    Answer the user's question using ONLY the verified tenant JSON below.
-                    Never invent numbers, vendors, or invoices not present in the JSON.
-
-                    Verified Tenant Data:
-                    %s
-
-                    Question: %s
-                    """.formatted(contextJson, question);
-
-            Map<String, Object> body = Map.of(
-                    "contents", List.of(Map.of("parts", List.of(Map.of("text", prompt)))),
-                    "generationConfig", Map.of(
-                            "temperature", aiProperties.temperature(),
-                            "maxOutputTokens", aiProperties.maxTokens()
-                    )
-            );
+            Map<String, Object> body = getStringObjectMap(question, contextJson);
 
             @SuppressWarnings("unchecked")
             Map<String, Object> response = restClient.post()
@@ -139,6 +127,21 @@ public class AiAssistantService {
             log.debug("Gemini assistant fallback to deterministic summary: {}", ex.getMessage());
         }
         return deterministicFallback;
+    }
+
+    private @NonNull Map<String, Object> getStringObjectMap(String question, String contextJson) {
+        String prompt = ASSISTANT_PROMPT_TEMPLATE
+                .replace("{{DATA}}", contextJson)
+                .replace("{{QUESTION}}", question);
+
+        Map<String, Object> body = Map.of(
+                "contents", List.of(Map.of("parts", List.of(Map.of("text", prompt)))),
+                "generationConfig", Map.of(
+                        "temperature", aiProperties.temperature(),
+                        "maxOutputTokens", aiProperties.maxTokens()
+                )
+        );
+        return body;
     }
 
     public record AssistantResponse(

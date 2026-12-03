@@ -132,8 +132,8 @@ class PoMatchingAndApprovalIntegrationTests extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "vendorId": "%s",
-                                  "poNumber": "PO-2026-%s",
+                                  "vendorId": "{{VENDOR_ID}}",
+                                  "poNumber": "PO-2026-{{SUFFIX}}",
                                   "orderDate": "2026-11-01",
                                   "lines": [
                                     {
@@ -144,7 +144,7 @@ class PoMatchingAndApprovalIntegrationTests extends AbstractIntegrationTest {
                                     }
                                   ]
                                 }
-                                """.formatted(vendorId, suffix)))
+                                """.replace("{{VENDOR_ID}}", vendorId.toString()).replace("{{SUFFIX}}", suffix)))
                 .andExpect(status().isCreated())
                 .andReturn(), "id"));
 
@@ -222,13 +222,13 @@ class PoMatchingAndApprovalIntegrationTests extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "email": "%s",
+                                  "email": "{{EMAIL}}",
                                   "password": "StrongPassword!123",
                                   "displayName": "Admin",
-                                  "organizationName": "Org %s",
-                                  "organizationSlug": "%s"
+                                  "organizationName": "Org {{SLUG}}",
+                                  "organizationSlug": "{{SLUG}}"
                                 }
-                                """.formatted(email, slug, slug)))
+                                """.replace("{{EMAIL}}", email).replace("{{SLUG}}", slug)))
                 .andExpect(status().isCreated())
                 .andReturn();
     }
@@ -238,11 +238,11 @@ class PoMatchingAndApprovalIntegrationTests extends AbstractIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
-                                  "email": "%s",
-                                  "password": "%s",
-                                  "organizationId": "%s"
+                                  "email": "{{EMAIL}}",
+                                  "password": "{{PASSWORD}}",
+                                  "organizationId": "{{ORG_ID}}"
                                 }
-                                """.formatted(email, password, orgId)))
+                                """.replace("{{EMAIL}}", email).replace("{{PASSWORD}}", password).replace("{{ORG_ID}}", orgId.toString())))
                 .andExpect(status().isOk())
                 .andReturn();
         return readField(result, "accessToken");

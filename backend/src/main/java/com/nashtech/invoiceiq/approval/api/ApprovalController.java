@@ -43,6 +43,6 @@ public class ApprovalController {
             @PathVariable UUID taskId,
             @Valid @RequestBody ApprovalDecisionRequest request
     ) {
-        return approvalService.decideTask(taskId, request.decision(), request.reason());
+        return approvalService.decideTask(taskId, request.decision(), request.reason(), request.forceOverride());
     }
 }

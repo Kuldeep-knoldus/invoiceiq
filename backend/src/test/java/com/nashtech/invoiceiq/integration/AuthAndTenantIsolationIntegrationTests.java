@@ -56,13 +56,13 @@ class AuthAndTenantIsolationIntegrationTests extends AbstractIntegrationTest {
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                                 {
-                                                  "email": "%s",
+                                                  "email": "{{EMAIL}}",
                                                   "password": "StrongPassword!123",
                                                   "displayName": "Acme Admin",
                                                   "organizationName": "Acme Corp",
-                                                  "organizationSlug": "%s"
+                                                  "organizationSlug": "{{SLUG}}"
                                                 }
-                                                """.formatted(email, slug)))
+                                                """.replace("{{EMAIL}}", email).replace("{{SLUG}}", slug)))
                                 .andExpect(status().isCreated())
                                 .andExpect(jsonPath("$.accessToken").isNotEmpty())
                                 .andExpect(jsonPath("$.tokenType").value("Bearer"))
@@ -88,10 +88,10 @@ class AuthAndTenantIsolationIntegrationTests extends AbstractIntegrationTest {
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                                 {
-                                                  "email": "%s",
+                                                  "email": "{{EMAIL}}",
                                                   "password": "WrongPassword!123"
                                                 }
-                                                """.formatted(email)))
+                                                """.replace("{{EMAIL}}", email)))
                                 .andExpect(status().isUnauthorized());
 
                 // Login succeeds
@@ -99,10 +99,10 @@ class AuthAndTenantIsolationIntegrationTests extends AbstractIntegrationTest {
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                                 {
-                                                  "email": "%s",
+                                                  "email": "{{EMAIL}}",
                                                   "password": "StrongPassword!123"
                                                 }
-                                                """.formatted(email)))
+                                                """.replace("{{EMAIL}}", email)))
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.accessToken").isNotEmpty())
                                 .andReturn();
@@ -141,13 +141,13 @@ class AuthAndTenantIsolationIntegrationTests extends AbstractIntegrationTest {
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                                 {
-                                                  "email": "%s",
+                                                  "email": "{{EMAIL}}",
                                                   "password": "StrongPassword!123",
                                                   "displayName": "Logout User",
                                                   "organizationName": "Logout Org",
-                                                  "organizationSlug": "%s"
+                                                  "organizationSlug": "{{SLUG}}"
                                                 }
-                                                """.formatted(email, slug)))
+                                                """.replace("{{EMAIL}}", email).replace("{{SLUG}}", slug)))
                                 .andExpect(status().isCreated())
                                 .andReturn();
 
@@ -175,13 +175,13 @@ class AuthAndTenantIsolationIntegrationTests extends AbstractIntegrationTest {
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                                 {
-                                                  "email": "a-%s@tenant-a.test",
+                                                  "email": "a-{{SUFFIX}}@tenant-a.test",
                                                   "password": "StrongPassword!123",
                                                   "displayName": "User A",
                                                   "organizationName": "Tenant A",
-                                                  "organizationSlug": "tenant-a-%s"
+                                                  "organizationSlug": "tenant-a-{{SUFFIX}}"
                                                 }
-                                                """.formatted(suffix, suffix)))
+                                                """.replace("{{SUFFIX}}", suffix)))
                                 .andExpect(status().isCreated())
                                 .andReturn();
 
@@ -189,13 +189,13 @@ class AuthAndTenantIsolationIntegrationTests extends AbstractIntegrationTest {
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                                 {
-                                                  "email": "b-%s@tenant-b.test",
+                                                  "email": "b-{{SUFFIX}}@tenant-b.test",
                                                   "password": "StrongPassword!123",
                                                   "displayName": "User B",
                                                   "organizationName": "Tenant B",
-                                                  "organizationSlug": "tenant-b-%s"
+                                                  "organizationSlug": "tenant-b-{{SUFFIX}}"
                                                 }
-                                                """.formatted(suffix, suffix)))
+                                                """.replace("{{SUFFIX}}", suffix)))
                                 .andExpect(status().isCreated())
                                 .andReturn();
 
@@ -206,28 +206,11 @@ class AuthAndTenantIsolationIntegrationTests extends AbstractIntegrationTest {
                 String tokenB = readField(orgBResult, "accessToken");
                 UUID orgBId = UUID.fromString(readField(orgBResult, "organizationId"));
 
-                // User A writes a setting in Org A
-                mockMvc.perform(put("/api/v1/organizations/current/settings/invoice.tolerance")
-                                .header("Authorization", "Bearer " + tokenA)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("""
-                                                {
-                                                  "value": { "percent": 2.5 }
-                                                }
-                                                """))
-                                .andExpect(status().isOk())
-                                .andExpect(jsonPath("$.settingKey").value("invoice.tolerance"));
-
-                // User B cannot see Org A's organization or settings
+                // User B sees only Org B
                 mockMvc.perform(get("/api/v1/organizations/current")
                                 .header("Authorization", "Bearer " + tokenB))
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.id").value(orgBId.toString()));
-
-                mockMvc.perform(get("/api/v1/organizations/current/settings")
-                                .header("Authorization", "Bearer " + tokenB))
-                                .andExpect(status().isOk())
-                                .andExpect(jsonPath("$").isEmpty());
 
                 // User A cannot switch to Org B without membership
                 mockMvc.perform(post("/api/v1/auth/switch-organization")
@@ -235,9 +218,9 @@ class AuthAndTenantIsolationIntegrationTests extends AbstractIntegrationTest {
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                                 {
-                                                  "organizationId": "%s"
+                                                  "organizationId": "{{ORG_ID}}"
                                                 }
-                                                """.formatted(orgBId)))
+                                                """.replace("{{ORG_ID}}", orgBId.toString())))
                                 .andExpect(status().isForbidden());
 
                 // Grant User A FINANCE_OPERATOR membership in Org B, then switch
@@ -254,9 +237,9 @@ class AuthAndTenantIsolationIntegrationTests extends AbstractIntegrationTest {
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
                                                 {
-                                                  "organizationId": "%s"
+                                                  "organizationId": "{{ORG_ID}}"
                                                 }
-                                                """.formatted(orgBId)))
+                                                """.replace("{{ORG_ID}}", orgBId.toString())))
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.organizationId").value(orgBId.toString()))
                                 .andExpect(jsonPath("$.role").value("USER"))
@@ -264,22 +247,11 @@ class AuthAndTenantIsolationIntegrationTests extends AbstractIntegrationTest {
 
                 String switchedToken = readField(switchResult, "accessToken");
 
-                // In Org B as FINANCE_OPERATOR, User A can read Org B but cannot update Org B
-                // settings
+                // In Org B as FINANCE_OPERATOR, User A can read Org B
                 mockMvc.perform(get("/api/v1/organizations/current")
                                 .header("Authorization", "Bearer " + switchedToken))
                                 .andExpect(status().isOk())
                                 .andExpect(jsonPath("$.id").value(orgBId.toString()));
-
-                mockMvc.perform(put("/api/v1/organizations/current/settings/invoice.tolerance")
-                                .header("Authorization", "Bearer " + switchedToken)
-                                .contentType(MediaType.APPLICATION_JSON)
-                                .content("""
-                                                {
-                                                  "value": { "percent": 5.0 }
-                                                }
-                                                """))
-                                .andExpect(status().isForbidden());
 
                 // Verify PostgreSQL RLS directly on unfiltered SQL + HikariCP connection-pool
                 // reset

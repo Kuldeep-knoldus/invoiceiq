@@ -24,7 +24,17 @@ public interface ModelGateway {
             String modelName,
             ExtractedInvoicePayload payload,
             Integer inputTokens,
-            Integer outputTokens
+            Integer outputTokens,
+            String errorCategory
     ) {
+        public ModelExtractionResponse(
+                String provider,
+                String modelName,
+                ExtractedInvoicePayload payload,
+                Integer inputTokens,
+                Integer outputTokens
+        ) {
+            this(provider, modelName, payload, inputTokens, outputTokens, null);
+        }
     }
 }

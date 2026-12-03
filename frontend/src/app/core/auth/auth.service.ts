@@ -2,12 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, catchError, map, of, tap } from 'rxjs';
-import {
-  AuthResponse,
-  LoginRequest,
-  RegisterRequest,
-  UserProfileResponse,
-} from './auth.models';
+import { AuthResponse, LoginRequest, RegisterRequest, UserProfileResponse } from './auth.models';
 
 /**
  * Manages authentication state strictly in memory (access token) paired with
@@ -60,7 +55,7 @@ export class AuthService {
         catchError(() => {
           this.clearSession();
           return of(null);
-        })
+        }),
       );
   }
 
@@ -71,7 +66,7 @@ export class AuthService {
         tap((res) => {
           this.setSession(res);
           this.loadProfile().subscribe();
-        })
+        }),
       );
   }
 
@@ -86,7 +81,7 @@ export class AuthService {
       .post<void>('/api/v1/auth/logout', null, { withCredentials: true })
       .pipe(
         catchError(() => of(undefined)),
-        map(() => undefined)
+        map(() => undefined),
       )
       .subscribe(() => {
         this.clearSession();

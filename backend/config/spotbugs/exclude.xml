@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+    <!-- Exclude QueryDSL generated Q-types -->
+    <Match>
+        <Class name="~.*\.Q[A-Z].*" />
+    </Match>
+    <!-- Spring DI & JPA entity reference patterns commonly flagged as EI_EXPOSE_REP -->
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2" />
+    </Match>
+</FindBugsFilter>

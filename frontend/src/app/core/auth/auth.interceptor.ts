@@ -7,15 +7,17 @@ import { AuthService } from './auth.service';
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const router = inject(Router);
-  const isAuthEndpoint = req.url.includes('/api/v1/auth/login')
-    || req.url.includes('/api/v1/auth/register')
-    || req.url.includes('/api/v1/auth/refresh')
-    || req.url.includes('/api/v1/auth/logout');
+  const isAuthEndpoint =
+    req.url.includes('/api/v1/auth/login') ||
+    req.url.includes('/api/v1/auth/register') ||
+    req.url.includes('/api/v1/auth/refresh') ||
+    req.url.includes('/api/v1/auth/logout');
 
   const token = auth.getAccessToken();
-  const authReq = token && !isAuthEndpoint
-    ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
-    : req;
+  const authReq =
+    token && !isAuthEndpoint
+      ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+      : req;
 
   return next(authReq).pipe(
     catchError((err: HttpErrorResponse) => {
@@ -30,10 +32,10 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
               setHeaders: { Authorization: `Bearer ${refreshed.accessToken}` },
             });
             return next(retried);
-          })
+          }),
         );
       }
       return throwError(() => err);
-    })
+    }),
   );
 };

@@ -42,6 +42,16 @@ class ExtractedInvoiceAndDuplicateUnitTests {
         );
         assertThat(ExtractedInvoiceSchemaValidator.validate(invalid).status())
                 .isEqualTo(ExtractionValidationStatus.INVALID);
+
+        var notAnInvoice = new ExtractedInvoicePayload(
+                null, null, null, null, null, null,
+                null, null, null, null,
+                List.of(), List.of(), List.of(), List.of(),
+                false, "Uploaded file is a personal photo, not an invoice"
+        );
+        var notInvoiceOutcome = ExtractedInvoiceSchemaValidator.validate(notAnInvoice);
+        assertThat(notInvoiceOutcome.status()).isEqualTo(ExtractionValidationStatus.INVALID);
+        assertThat(notInvoiceOutcome.missingOrUncertainFields()).containsExactly("notAnInvoice");
     }
 
     @Test

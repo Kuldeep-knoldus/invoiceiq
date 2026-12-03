@@ -35,7 +35,10 @@ public class LocalObjectStorageAdapter implements ObjectStoragePort {
         String objectKey = "orgs/%s/invoices/%s/%s".formatted(organizationId, documentId, sanitizedFilename);
         Path target = resolveSafePath(objectKey);
         try {
-            Files.createDirectories(target.getParent());
+            Path parent = target.getParent();
+            if (parent != null) {
+                Files.createDirectories(parent);
+            }
             Files.write(target, content);
             return new StoredObject(PROVIDER, bucketName, objectKey);
         } catch (IOException ex) {

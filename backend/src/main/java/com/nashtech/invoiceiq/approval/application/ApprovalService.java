@@ -20,6 +20,7 @@ import com.nashtech.invoiceiq.common.application.ForbiddenException;
 import com.nashtech.invoiceiq.common.application.ResourceNotFoundException;
 import com.nashtech.invoiceiq.common.application.TenantContext;
 import com.nashtech.invoiceiq.common.domain.AuthenticatedPrincipal;
+import com.nashtech.invoiceiq.common.domain.Role;
 import com.nashtech.invoiceiq.invoice.application.InvoiceFacade;
 import com.nashtech.invoiceiq.invoice.domain.InvoiceStatus;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +32,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -94,6 +96,16 @@ public class ApprovalService {
 
     @Transactional
     public ApprovalDecisionView decideTask(UUID taskId, ApprovalDecisionType decision, String reason) {
+        return decideTask(taskId, decision, reason, false);
+    }
+
+    @Transactional
+    public ApprovalDecisionView decideTask(
+            UUID taskId,
+            ApprovalDecisionType decision,
+            String reason,
+            boolean forceOverride
+    ) {
         AuthenticatedPrincipal principal = TenantContext.requirePrincipal();
         UUID orgId = principal.organizationId();
 
@@ -119,9 +131,22 @@ public class ApprovalService {
             throw new ConflictException("Invoice is not pending approval");
         }
 
-        // Enforce mandatory separation of duties: uploader or submitter cannot self-approve.
-        if (principal.userId().equals(invoice.uploadedBy()) || principal.userId().equals(request.getSubmittedBy())) {
-            throw new ForbiddenException("Separation of duties prohibits approving or deciding your own invoice");
+        // Enforce mandatory separation of duties unless an ADMIN performs an audited force-override with a reason.
+        boolean selfSubmitted = principal.userId().equals(invoice.uploadedBy())
+                || principal.userId().equals(request.getSubmittedBy());
+        boolean overrideApplied = false;
+        if (selfSubmitted) {
+            if (!forceOverride) {
+                throw new ForbiddenException("Separation of duties prohibits approving or deciding your own invoice");
+            }
+            if (principal.role() != Role.ADMIN) {
+                throw new ForbiddenException("Only ADMIN can perform a force-approval override");
+            }
+            if (reason == null || reason.isBlank()) {
+                throw new BusinessException(HttpStatus.BAD_REQUEST, "REASON_REQUIRED",
+                        "Override reason is required for ADMIN self-approval");
+            }
+            overrideApplied = true;
         }
 
         Instant now = Instant.now();
@@ -155,12 +180,17 @@ public class ApprovalService {
                 orgId,
                 ActorType.USER,
                 principal.userId(),
-                "APPROVAL_DECIDED",
+                overrideApplied ? "APPROVAL_ADMIN_OVERRIDE" : "APPROVAL_DECIDED",
                 "INVOICE",
                 invoice.invoiceId(),
                 null,
                 null,
-                Map.of("decision", decision.name(), "taskId", taskId.toString())
+                Map.of(
+                        "decision", decision.name(),
+                        "taskId", taskId.toString(),
+                        "forceOverride", overrideApplied,
+                        "reason", reason != null ? reason.trim() : ""
+                )
         ));
 
         return new ApprovalDecisionView(decisionId, taskId, invoice.invoiceId(), decision, nextInvoiceStatus, now);
@@ -169,10 +199,21 @@ public class ApprovalService {
     @Transactional(readOnly = true)
     public List<PendingApprovalTaskView> listPendingTasks() {
         UUID orgId = TenantContext.requireOrganizationId();
-        return taskRepository.findAllByOrganizationIdAndStatus(orgId, ApprovalTaskStatus.PENDING).stream()
+        List<ApprovalTaskEntity> tasks = taskRepository.findAllByOrganizationIdAndStatus(orgId, ApprovalTaskStatus.PENDING);
+        if (tasks.isEmpty()) {
+            return List.of();
+        }
+        List<UUID> requestIds = tasks.stream()
+                .map(ApprovalTaskEntity::getApprovalRequestId)
+                .distinct()
+                .toList();
+        Map<UUID, UUID> invoiceIdByRequestId = requestRepository.findAllById(requestIds).stream()
+                .collect(Collectors.toMap(ApprovalRequestEntity::getId, ApprovalRequestEntity::getInvoiceId));
+        return tasks.stream()
                 .map(t -> new PendingApprovalTaskView(
                         t.getId(),
                         t.getApprovalRequestId(),
+                        invoiceIdByRequestId.get(t.getApprovalRequestId()),
                         t.getAssigneeRoleCode(),
                         t.getStepNumber(),
                         t.getStatus()
@@ -201,6 +242,7 @@ public class ApprovalService {
     public record PendingApprovalTaskView(
             UUID taskId,
             UUID approvalRequestId,
+            UUID invoiceId,
             String assigneeRoleCode,
             int stepNumber,
             ApprovalTaskStatus status

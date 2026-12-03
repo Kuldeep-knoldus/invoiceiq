@@ -21,8 +21,31 @@ public interface PurchaseOrderFacade {
             LocalDate validUntil,
             PurchaseOrderStatus status,
             BigDecimal totalAmount,
-            List<PurchaseOrderLineView> lines
+            List<PurchaseOrderLineView> lines,
+            UUID generatedInvoiceId,
+            String generatedInvoiceNumber
     ) {
+        public PurchaseOrderView(
+                UUID id,
+                UUID organizationId,
+                UUID vendorId,
+                String poNumber,
+                String currencyCode,
+                LocalDate orderDate,
+                LocalDate validUntil,
+                PurchaseOrderStatus status,
+                BigDecimal totalAmount,
+                List<PurchaseOrderLineView> lines
+        ) {
+            this(id, organizationId, vendorId, poNumber, currencyCode, orderDate, validUntil, status, totalAmount, lines, null, null);
+        }
+
+        public PurchaseOrderView withGeneratedInvoice(UUID invoiceId, String invoiceNumber) {
+            return new PurchaseOrderView(
+                    id, organizationId, vendorId, poNumber, currencyCode, orderDate, validUntil,
+                    status, totalAmount, lines, invoiceId, invoiceNumber
+            );
+        }
     }
 
     record PurchaseOrderLineView(

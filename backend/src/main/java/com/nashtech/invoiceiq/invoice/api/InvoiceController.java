@@ -1,15 +1,17 @@
 package com.nashtech.invoiceiq.invoice.api;
 
+import com.nashtech.invoiceiq.common.api.PageResponse;
 import com.nashtech.invoiceiq.invoice.application.InvoiceDetailView;
 import com.nashtech.invoiceiq.invoice.application.InvoiceSearchFilter;
 import com.nashtech.invoiceiq.invoice.application.InvoiceService;
 import com.nashtech.invoiceiq.invoice.application.InvoiceSummaryView;
 import com.nashtech.invoiceiq.invoice.application.InvoiceUploadResult;
 import com.nashtech.invoiceiq.invoice.domain.InvoiceStatus;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +26,7 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -50,7 +53,7 @@ public class InvoiceController {
     }
 
     @GetMapping
-    public Page<InvoiceSummaryView> listInvoices(
+    public PageResponse<InvoiceSummaryView> listInvoices(
             @RequestParam(required = false) InvoiceStatus status,
             @RequestParam(required = false) UUID vendorId,
             @RequestParam(required = false) String invoiceNumber,
@@ -58,15 +61,34 @@ public class InvoiceController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
             @PageableDefault(size = 20, sort = "createdAt") Pageable pageable
     ) {
-        return invoiceService.listInvoices(
+        return PageResponse.from(invoiceService.listInvoices(
                 new InvoiceSearchFilter(status, vendorId, invoiceNumber, fromDate, toDate),
                 pageable
-        );
+        ));
     }
 
     @GetMapping("/{invoiceId}")
     public InvoiceDetailView getInvoice(@PathVariable UUID invoiceId) {
         return invoiceService.getInvoice(invoiceId);
+    }
+
+    @GetMapping("/{invoiceId}/document")
+    public ResponseEntity<byte[]> getInvoiceDocument(@PathVariable UUID invoiceId) {
+        InvoiceService.InvoiceDocumentContent doc = invoiceService.getInvoiceDocument(invoiceId);
+        MediaType mediaType;
+        try {
+            mediaType = MediaType.parseMediaType(doc.contentType());
+        } catch (IllegalArgumentException ex) {
+            mediaType = MediaType.APPLICATION_OCTET_STREAM;
+        }
+        ContentDisposition disposition = ContentDisposition.inline()
+                .filename(doc.filename(), StandardCharsets.UTF_8)
+                .build();
+        return ResponseEntity.ok()
+                .contentType(mediaType)
+                .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
+                .header("X-Content-Type-Options", "nosniff")
+                .body(doc.content());
     }
 
     @PostMapping("/{invoiceId}/cancel")

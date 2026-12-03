@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
   --color-primary: #004549;
@@ -31,15 +31,18 @@
   --color-outline: #6f7979;
   --color-outline-variant: #bfc8c9;
 
-  --font-display: "Space Grotesk", sans-serif;
-  --font-body: "IBM Plex Sans", sans-serif;
-  --font-mono: "IBM Plex Mono", monospace;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'IBM Plex Sans', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
 }
 
 @layer base {
-  html,
+  html {
+    @apply m-0 min-h-full;
+  }
+
   body {
-    @apply bg-surface text-on-surface font-body text-[13px] leading-5 antialiased m-0 min-h-full;
+    @apply bg-surface text-on-surface font-body text-sm leading-5 antialiased m-0 min-h-full;
   }
 
   .material-symbols-outlined {
@@ -59,7 +62,7 @@
     @apply bg-surface-lowest border border-outline-variant/65 rounded-xl p-4;
   }
   .iq-btn {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-[13px] font-medium cursor-pointer border border-transparent transition-colors duration-150 disabled:opacity-55 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2;
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium cursor-pointer border border-transparent transition-colors duration-150 disabled:opacity-55 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2;
   }
   .iq-btn-primary {
     @apply bg-primary text-on-primary hover:bg-primary-container;
@@ -72,7 +75,7 @@
   }
   .iq-input,
   .iq-select {
-    @apply w-full px-3 py-2 rounded-lg border border-outline-variant bg-surface-lowest text-on-surface text-[13px] focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15;
+    @apply w-full px-3 py-2 rounded-lg border border-outline-variant bg-surface-lowest text-on-surface text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15;
   }
   .iq-label {
     @apply block mb-1 text-xs font-medium text-on-surface-variant;
@@ -84,7 +87,7 @@
     @apply w-full border-collapse text-left;
   }
   .iq-table th {
-    @apply px-3.5 py-2.5 text-[11px] font-semibold tracking-wide uppercase text-on-surface-variant bg-surface-low border-b border-outline-variant whitespace-nowrap;
+    @apply px-3.5 py-2.5 text-xs font-semibold tracking-wide uppercase text-on-surface-variant bg-surface-low border-b border-outline-variant whitespace-nowrap;
   }
   .iq-table td {
     @apply px-3.5 py-2.5 h-11 border-b border-outline-variant/45 align-middle;
@@ -93,6 +96,12 @@
     @apply bg-surface;
   }
   .iq-alert-error {
-    @apply px-3.5 py-2.5 rounded-lg bg-error-container text-on-error-container text-[13px];
+    @apply px-3.5 py-2.5 rounded-lg bg-error-container text-on-error-container text-sm;
+  }
+  .iq-nav-link {
+    @apply flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface text-sm font-medium no-underline transition-colors;
+  }
+  .iq-nav-link.iq-nav-link-active {
+    @apply bg-primary text-on-primary hover:bg-primary hover:text-on-primary;
   }
 }

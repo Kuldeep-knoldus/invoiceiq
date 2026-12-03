@@ -8,6 +8,7 @@ import com.nashtech.invoiceiq.extraction.domain.ExtractedInvoicePayload;
 import com.nashtech.invoiceiq.extraction.domain.ExtractionValidationStatus;
 import com.nashtech.invoiceiq.invoice.application.InvoiceFacade;
 import com.nashtech.invoiceiq.invoice.domain.InvoiceStatus;
+import com.nashtech.invoiceiq.notification.application.NotificationService;
 import com.nashtech.invoiceiq.organization.application.OrganizationFacade;
 import com.nashtech.invoiceiq.organization.application.OrganizationInfo;
 import com.nashtech.invoiceiq.processing.application.ProcessingJobFacade;
@@ -43,6 +44,7 @@ public class InvoiceProcessingWorker {
     private final ExtractionFacade extractionFacade;
     private final ValidationFacade validationFacade;
     private final DuplicateFacade duplicateFacade;
+    private final NotificationService notificationService;
 
     public boolean processNextAvailableJob(String workerId) {
         Optional<ProcessingJobInfo> claimed = processingJobFacade.claimNextJob(workerId, DEFAULT_LEASE);
@@ -79,6 +81,20 @@ public class InvoiceProcessingWorker {
             );
 
             ExtractedInvoicePayload payload = extraction.payload();
+            if (extraction.validationStatus() == ExtractionValidationStatus.INVALID) {
+                String invalidReason = (payload != null && payload.rejectionReason() != null && !payload.rejectionReason().isBlank())
+                        ? payload.rejectionReason().trim()
+                        : "Uploaded document is not a valid invoice or failed structural validation.";
+                invoiceFacade.transitionStatus(orgId, invoiceId, InvoiceStatus.FAILED,
+                        ActorType.WORKER, null, invalidReason);
+                processingJobFacade.markCompleted(job.id());
+                notifyUploader(orgId, invoice.uploadedBy(), "INVOICE_INVALID",
+                        "Invalid Invoice Uploaded", invalidReason);
+                log.info("Processing job {} marked invoice {} as FAILED (invalid/non-invoice): {}",
+                        job.id(), invoiceId, invalidReason);
+                return;
+            }
+
             invoiceFacade.applyExtractedData(orgId, invoiceId, toApplyCommand(payload));
 
             OrganizationInfo org = organizationFacade.requireActiveOrganization(orgId);
@@ -97,6 +113,14 @@ public class InvoiceProcessingWorker {
             String reason = needsReview ? "Routed for review after extraction/validation" : "Passed automated checks";
 
             invoiceFacade.transitionStatus(orgId, invoiceId, nextStatus, ActorType.WORKER, null, reason);
+            if (needsReview) {
+                String invoiceLabel = (payload != null && payload.invoiceNumber() != null && !payload.invoiceNumber().isBlank())
+                        ? payload.invoiceNumber()
+                        : invoiceId.toString();
+                notifyUploader(orgId, invoice.uploadedBy(), "INVOICE_NEEDS_REVIEW",
+                        "Invoice Requires Review",
+                        "Invoice " + invoiceLabel + " was read but requires human review before approval.");
+            }
             processingJobFacade.markCompleted(job.id());
             log.info("Processing job {} completed for invoice {} -> status={} (provider={}, model={})",
                     job.id(), invoiceId, nextStatus, extraction.validationStatus(), job.lockedBy());
@@ -104,6 +128,12 @@ public class InvoiceProcessingWorker {
             log.warn("Processing job {} failed for invoice {}: {}", job.id(), invoiceId, ex.getMessage());
             boolean retryable = !(ex instanceof IllegalArgumentException || ex instanceof IllegalStateException);
             processingJobFacade.markFailed(job.id(), "PROCESSING_ERROR", ex.getMessage(), retryable);
+        }
+    }
+
+    private void notifyUploader(UUID orgId, UUID uploadedBy, String type, String title, String body) {
+        if (uploadedBy != null) {
+            notificationService.sendNotification(orgId, uploadedBy, type, title, body);
         }
     }
 

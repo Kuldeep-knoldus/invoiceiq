@@ -18,7 +18,7 @@ public record CreatePurchaseOrderRequest(
         @Size(min = 3, max = 3) String currencyCode,
         @NotNull LocalDate orderDate,
         LocalDate validUntil,
-        @NotEmpty @Valid List<LineRequest> lines
+        @NotEmpty List<@Valid LineRequest> lines
 ) {
     public record LineRequest(
             @NotBlank @Size(max = 512) String description,

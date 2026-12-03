@@ -14,4 +14,14 @@ public interface OrganizationFacade {
     OrganizationInfo requireActiveOrganization(UUID organizationId);
 
     Map<UUID, OrganizationInfo> findAllByIds(Collection<UUID> organizationIds);
+
+    OrganizationInfo updateOrganization(
+            UUID organizationId,
+            String name,
+            String defaultCountryCode,
+            String defaultCurrencyCode,
+            String businessTimezone
+    );
+
+    void archiveOrganization(UUID organizationId);
 }

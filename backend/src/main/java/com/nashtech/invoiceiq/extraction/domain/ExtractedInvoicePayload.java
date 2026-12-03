@@ -18,8 +18,32 @@ public record ExtractedInvoicePayload(
         List<ExtractedLineItem> lineItems,
         List<ExtractedTaxComponent> taxes,
         List<ExtractedFieldEvidence> fieldEvidence,
-        List<String> uncertainFields
+        List<String> uncertainFields,
+        Boolean isInvoice,
+        String rejectionReason
 ) {
+    public ExtractedInvoicePayload(
+            String vendorName,
+            String vendorTaxId,
+            String invoiceNumber,
+            LocalDate invoiceDate,
+            LocalDate dueDate,
+            String currencyCode,
+            BigDecimal subtotalAmount,
+            BigDecimal discountAmount,
+            BigDecimal taxAmount,
+            BigDecimal totalAmount,
+            List<ExtractedLineItem> lineItems,
+            List<ExtractedTaxComponent> taxes,
+            List<ExtractedFieldEvidence> fieldEvidence,
+            List<String> uncertainFields
+    ) {
+        this(
+                vendorName, vendorTaxId, invoiceNumber, invoiceDate, dueDate, currencyCode,
+                subtotalAmount, discountAmount, taxAmount, totalAmount,
+                lineItems, taxes, fieldEvidence, uncertainFields, null, null
+        );
+    }
     public record ExtractedLineItem(
             int lineNumber,
             String description,

@@ -24,6 +24,19 @@ public interface InvoiceFacade {
 
     void applyExtractedData(UUID organizationId, UUID invoiceId, ApplyExtractedDataCommand command);
 
+    InvoiceSummaryView createInvoiceFromPurchaseOrder(CreateInvoiceFromPoCommand command);
+
+    record CreateInvoiceFromPoCommand(
+            UUID vendorId,
+            String poNumber,
+            String currencyCode,
+            LocalDate orderDate,
+            LocalDate validUntil,
+            BigDecimal totalAmount,
+            List<LineItemData> lines
+    ) {
+    }
+
     List<UUID> findDuplicateInvoiceIds(
             UUID organizationId,
             UUID excludeInvoiceId,
@@ -76,7 +89,8 @@ public interface InvoiceFacade {
             String objectKey,
             String contentType,
             String currencyCode,
-            InvoiceStatus status
+            InvoiceStatus status,
+            UUID uploadedBy
     ) {
     }
 

@@ -1,7 +1,7 @@
 package com.nashtech.invoiceiq.notification.api;
 
+import com.nashtech.invoiceiq.common.api.PageResponse;
 import com.nashtech.invoiceiq.notification.application.NotificationService;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -23,8 +23,8 @@ public class NotificationController {
     }
 
     @GetMapping
-    public Page<NotificationService.NotificationView> listNotifications(@PageableDefault(size = 20) Pageable pageable) {
-        return notificationService.listMyNotifications(pageable);
+    public PageResponse<NotificationService.NotificationView> listNotifications(@PageableDefault(size = 20) Pageable pageable) {
+        return PageResponse.from(notificationService.listMyNotifications(pageable));
     }
 
     @PostMapping("/{notificationId}/read")

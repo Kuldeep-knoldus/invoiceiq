@@ -1,6 +1,14 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { extractApiErrorMessage } from '../../core/api/api-error.util';
 import { PendingApprovalTask } from '../../core/api/api.models';
 import { AuthService } from '../../core/auth/auth.service';
@@ -10,7 +18,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
 @Component({
   selector: 'app-approvals',
   standalone: true,
-  imports: [FormsModule, StatusBadgeComponent, EmptyStateComponent],
+  imports: [RouterLink, FormsModule, StatusBadgeComponent, EmptyStateComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-col gap-4">
@@ -37,8 +45,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
         <app-empty-state
           title="No pending approval tasks"
           message="Invoices in READY_FOR_APPROVAL state can be submitted from their detail view."
-          icon="approval"
-        />
+          icon="approval" />
       } @else {
         <div class="flex flex-col gap-3">
           @for (task of tasks(); track task.taskId) {
@@ -47,10 +54,20 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
                 <div>
                   <span class="font-mono font-medium">Task {{ task.taskId.slice(0, 8) }}</span>
                   <p class="m-0 mt-1 text-xs text-on-surface-variant">
-                    Eligible Role: {{ task.assigneeRoleCode || 'MANAGER' }} · Step {{ task.stepNumber }}
+                    Eligible Role: {{ task.assigneeRoleCode || 'MANAGER' }} · Step
+                    {{ task.stepNumber }}
                   </p>
                 </div>
-                <app-status-badge [status]="task.status" />
+                <div class="flex items-center gap-2">
+                  @if (task.invoiceId) {
+                    <a
+                      [routerLink]="['/invoices', task.invoiceId]"
+                      class="iq-btn iq-btn-secondary py-1 px-2.5 text-xs no-underline">
+                      View Invoice
+                    </a>
+                  }
+                  <app-status-badge [status]="task.status" />
+                </div>
               </div>
 
               @if (canDecide()) {
@@ -59,12 +76,25 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
                     type="text"
                     class="iq-input flex-1 min-w-[220px]"
                     placeholder="Decision reason (required for rejection)"
-                    [(ngModel)]="reasons[task.taskId]"
-                  />
-                  <button type="button" class="iq-btn iq-btn-primary" (click)="decide(task.taskId, 'APPROVED')">
+                    [(ngModel)]="reasons[task.taskId]" />
+                  <button
+                    type="button"
+                    class="iq-btn iq-btn-primary"
+                    (click)="decide(task.taskId, 'APPROVED')">
                     Approve
                   </button>
-                  <button type="button" class="iq-btn iq-btn-danger" (click)="decide(task.taskId, 'REJECTED')">
+                  @if (isAdmin()) {
+                    <button
+                      type="button"
+                      class="iq-btn iq-btn-secondary"
+                      (click)="decide(task.taskId, 'APPROVED', true)">
+                      Force Approve
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="iq-btn iq-btn-danger"
+                    (click)="decide(task.taskId, 'REJECTED')">
                     Reject
                   </button>
                 </div>
@@ -85,6 +115,7 @@ export class ApprovalsComponent implements OnInit {
   private readonly auth = inject(AuthService);
 
   readonly canDecide = computed(() => this.auth.hasAnyRole('ADMIN', 'MANAGER'));
+  readonly isAdmin = computed(() => this.auth.hasAnyRole('ADMIN'));
 
   readonly tasks = signal<PendingApprovalTask[]>([]);
   readonly loading = signal(true);
@@ -109,12 +140,22 @@ export class ApprovalsComponent implements OnInit {
     });
   }
 
-  decide(taskId: string, decision: 'APPROVED' | 'REJECTED'): void {
+  decide(taskId: string, decision: 'APPROVED' | 'REJECTED', forceOverride = false): void {
     this.errorMessage.set(null);
+    const reason = (this.reasons[taskId] ?? '').trim();
+    if ((decision === 'REJECTED' || forceOverride) && !reason) {
+      this.errorMessage.set(
+        forceOverride
+          ? 'Override reason is required for ADMIN force approval.'
+          : 'Rejection reason is required.',
+      );
+      return;
+    }
     this.http
       .post(`/api/v1/approvals/tasks/${taskId}/decide`, {
         decision,
-        reason: this.reasons[taskId] ?? '',
+        reason: reason || null,
+        forceOverride,
       })
       .subscribe({
         next: () => this.loadTasks(),

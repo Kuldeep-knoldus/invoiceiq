@@ -25,7 +25,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
-public class MatchingService {
+public class MatchingService implements MatchingFacade {
 
     private final InvoiceFacade invoiceFacade;
     private final PurchaseOrderFacade purchaseOrderFacade;
@@ -33,6 +33,7 @@ public class MatchingService {
     private final InvoicePoMatchLineJpaRepository matchLineRepository;
     private final AuditFacade auditFacade;
 
+    @Override
     @Transactional
     public MatchResultView matchInvoiceToPo(UUID invoiceId, UUID purchaseOrderId) {
         AuthenticatedPrincipal principal = TenantContext.requirePrincipal();

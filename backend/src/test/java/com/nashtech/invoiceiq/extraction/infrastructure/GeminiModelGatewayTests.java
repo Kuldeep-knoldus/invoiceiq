@@ -97,4 +97,38 @@ class GeminiModelGatewayTests {
         assertThat(result.payload().lineItems().getFirst().lineNumber()).isEqualTo(1);
         assertThat(result.payload().lineItems().getFirst().description()).isEqualTo("Paper");
     }
+
+    @Test
+    void normalizesNegativeDiscountMagnitudeFromTemplateInvoices() throws Exception {
+        String quickbooksStyleJson = """
+                {
+                  "isInvoice": true,
+                  "vendorName": "Craigs' Landscaping",
+                  "invoiceNumber": "12345",
+                  "invoiceDate": "2024-08-01",
+                  "dueDate": "2024-08-31",
+                  "currencyCode": "USD",
+                  "subtotalAmount": 650.00,
+                  "discountAmount": -65.00,
+                  "taxAmount": 49.73,
+                  "totalAmount": 634.73,
+                  "lineItems": [
+                    { "lineNumber": 1, "description": "Stone work", "quantity": 3.4, "unitPrice": 125.00, "lineTotal": 425.00 },
+                    { "lineNumber": 2, "description": "Mulching, weeding, planting", "quantity": 3, "unitPrice": 75.00, "lineTotal": 225.00 }
+                  ],
+                  "taxes": [],
+                  "fieldEvidence": [],
+                  "uncertainFields": []
+                }
+                """;
+        Map<String, Object> rawResponse = Map.of(
+                "candidates", List.of(Map.of("content", Map.of("parts", List.of(Map.of("text", quickbooksStyleJson)))))
+        );
+
+        ModelGateway.ModelExtractionResponse result = gateway.parseResponse(rawResponse);
+
+        assertThat(result.payload().isInvoice()).isTrue();
+        assertThat(result.payload().discountAmount()).isEqualByComparingTo(new BigDecimal("65.00"));
+        assertThat(result.payload().totalAmount()).isEqualByComparingTo(new BigDecimal("634.73"));
+    }
 }

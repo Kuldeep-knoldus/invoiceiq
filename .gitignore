@@ -19,10 +19,11 @@ application-local.yaml
 application-local.yml
 application-local.properties
 
-# Backend (Java / Maven)
-backend/target/
+# Backend (Java / Gradle)
+backend/build/
+backend/.gradle/
 backend/data/
-backend/.mvn/wrapper/maven-wrapper.jar
+.gradle/
 build/
 
 # Frontend (Angular / Node)

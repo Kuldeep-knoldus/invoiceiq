@@ -21,10 +21,12 @@ import com.nashtech.invoiceiq.invoice.infrastructure.InvoiceFieldCorrectionJpaRe
 import com.nashtech.invoiceiq.invoice.infrastructure.InvoiceJpaRepository;
 import com.nashtech.invoiceiq.invoice.infrastructure.InvoiceLineItemEntity;
 import com.nashtech.invoiceiq.invoice.infrastructure.InvoiceLineItemJpaRepository;
+import com.nashtech.invoiceiq.invoice.infrastructure.InvoicePdfGenerator;
 import com.nashtech.invoiceiq.invoice.infrastructure.InvoiceQueryRepository;
 import com.nashtech.invoiceiq.invoice.infrastructure.InvoiceTaxEntity;
 import com.nashtech.invoiceiq.invoice.infrastructure.InvoiceTaxJpaRepository;
 import com.nashtech.invoiceiq.organization.application.OrganizationFacade;
+import com.nashtech.invoiceiq.organization.application.OrganizationInfo;
 import com.nashtech.invoiceiq.processing.application.ProcessingJobFacade;
 import com.nashtech.invoiceiq.processing.application.ProcessingJobInfo;
 import com.nashtech.invoiceiq.processing.domain.JobType;
@@ -42,6 +44,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -108,7 +111,8 @@ public class InvoiceService implements InvoiceFacade {
                 doc.objectKey(),
                 doc.contentType(),
                 entity.getCurrencyCode(),
-                entity.getStatus()
+                entity.getStatus(),
+                entity.getUploadedBy()
         );
     }
 
@@ -175,14 +179,14 @@ public class InvoiceService implements InvoiceFacade {
                             organizationId,
                             invoiceId,
                             li.lineNumber(),
-                            li.description(),
+                            defaultText(li.description(), "Line item", 512),
                             li.vendorItemCode(),
-                            li.quantity(),
+                            li.quantity() != null ? li.quantity() : BigDecimal.ZERO,
                             li.unitOfMeasure(),
-                            li.unitPrice(),
+                            li.unitPrice() != null ? li.unitPrice() : BigDecimal.ZERO,
                             li.discountAmount() != null ? li.discountAmount() : BigDecimal.ZERO,
                             li.taxAmount() != null ? li.taxAmount() : BigDecimal.ZERO,
-                            li.lineTotal()
+                            li.lineTotal() != null ? li.lineTotal() : BigDecimal.ZERO
                     ))
                     .toList();
             lineItemRepository.saveAll(lines);
@@ -195,15 +199,137 @@ public class InvoiceService implements InvoiceFacade {
                             organizationId,
                             invoiceId,
                             null,
-                            t.taxSchemeCode(),
-                            t.taxTypeCode(),
-                            t.taxRate(),
-                            t.taxableAmount(),
-                            t.taxAmount(),
+                            defaultText(t.taxSchemeCode(), "GENERIC", 32),
+                            defaultText(t.taxTypeCode(), "TAX", 32),
+                            t.taxRate() != null ? t.taxRate() : BigDecimal.ZERO,
+                            t.taxableAmount() != null ? t.taxableAmount() : BigDecimal.ZERO,
+                            t.taxAmount() != null ? t.taxAmount() : BigDecimal.ZERO,
                             t.jurisdictionCode()
                     ))
                     .toList();
             taxRepository.saveAll(taxes);
+        }
+    }
+
+    private static String defaultText(String value, String fallback, int maxLen) {
+        String text = (value != null && !value.isBlank()) ? value.trim() : fallback;
+        return text.length() <= maxLen ? text : text.substring(0, maxLen);
+    }
+
+    @Override
+    public InvoiceSummaryView createInvoiceFromPurchaseOrder(CreateInvoiceFromPoCommand command) {
+        AuthenticatedPrincipal principal = TenantContext.requirePrincipal();
+        UUID organizationId = principal.organizationId();
+
+        OrganizationInfo org = organizationFacade.requireActiveOrganization(organizationId);
+        VendorInfo vendor = vendorFacade.requireActiveVendor(organizationId, command.vendorId());
+
+        String invoiceNumber = "INV-" + command.poNumber();
+        LocalDate invoiceDate = command.orderDate();
+        LocalDate dueDate = command.validUntil() != null ? command.validUntil() : invoiceDate.plusDays(30);
+
+        List<InvoicePdfGenerator.PdfLineItem> pdfLines = command.lines() != null
+                ? command.lines().stream()
+                        .map(l -> new InvoicePdfGenerator.PdfLineItem(
+                                l.lineNumber(), l.description(), l.quantity(), l.unitPrice(), l.lineTotal()))
+                        .toList()
+                : List.of();
+        byte[] pdfBytes = InvoicePdfGenerator.generate(new InvoicePdfGenerator.PdfInvoiceData(
+                invoiceNumber,
+                command.poNumber(),
+                org.name(),
+                vendor.legalName(),
+                command.currencyCode(),
+                invoiceDate,
+                dueDate,
+                command.totalAmount(),
+                pdfLines
+        ));
+
+        String filename = invoiceNumber + ".pdf";
+        DocumentValidationService.ValidatedDocument validated = documentFacade.validateDocument(
+                filename, "application/pdf", pdfBytes);
+
+        UUID documentId = UUID.randomUUID();
+        UUID invoiceId = UUID.randomUUID();
+        ObjectStoragePort.StoredObject storedObject = documentFacade.storeObject(
+                organizationId, documentId, validated.sanitizedFilename(), validated.contentType(), pdfBytes);
+
+        try {
+            return transactionTemplate.execute(ignored -> {
+                Instant now = Instant.now();
+                documentFacade.persistMetadata(
+                        documentId, organizationId, storedObject, validated, principal.userId());
+
+                InvoiceEntity invoice = new InvoiceEntity(
+                        invoiceId,
+                        organizationId,
+                        command.vendorId(),
+                        documentId,
+                        command.currencyCode(),
+                        SourceType.MANUAL,
+                        principal.userId(),
+                        now
+                );
+                invoice.applyExtractedHeader(
+                        invoiceNumber,
+                        normalizeInvoiceNumber(invoiceNumber),
+                        invoiceDate,
+                        dueDate,
+                        command.currencyCode(),
+                        command.totalAmount(),
+                        BigDecimal.ZERO,
+                        BigDecimal.ZERO,
+                        command.totalAmount(),
+                        now
+                );
+                invoice.transitionTo(InvoiceStatus.QUEUED, now);
+                invoice.transitionTo(InvoiceStatus.PROCESSING, now);
+                invoice.transitionTo(InvoiceStatus.EXTRACTED, now);
+                invoice.transitionTo(InvoiceStatus.VALIDATING, now);
+                invoice.transitionTo(InvoiceStatus.NEEDS_REVIEW, now);
+                InvoiceEntity saved = invoiceRepository.save(invoice);
+
+                if (command.lines() != null && !command.lines().isEmpty()) {
+                    List<InvoiceLineItemEntity> lines = command.lines().stream()
+                            .map(li -> new InvoiceLineItemEntity(
+                                    UUID.randomUUID(),
+                                    organizationId,
+                                    invoiceId,
+                                    li.lineNumber(),
+                                    li.description(),
+                                    li.vendorItemCode(),
+                                    li.quantity(),
+                                    li.unitOfMeasure(),
+                                    li.unitPrice(),
+                                    li.discountAmount() != null ? li.discountAmount() : BigDecimal.ZERO,
+                                    li.taxAmount() != null ? li.taxAmount() : BigDecimal.ZERO,
+                                    li.lineTotal()
+                            ))
+                            .toList();
+                    lineItemRepository.saveAll(lines);
+                }
+
+                auditFacade.recordEvent(new RecordAuditEventCommand(
+                        organizationId,
+                        ActorType.USER,
+                        principal.userId(),
+                        "INVOICE_GENERATED_FROM_PO",
+                        "INVOICE",
+                        invoiceId,
+                        null,
+                        null,
+                        Map.of(
+                                "poNumber", command.poNumber(),
+                                "invoiceNumber", invoiceNumber,
+                                "status", InvoiceStatus.NEEDS_REVIEW.name()
+                        )
+                ));
+                return toSummary(saved);
+            });
+        } catch (RuntimeException ex) {
+            documentFacade.deleteObjectQuietly(storedObject.objectKey());
+            throw ex;
         }
     }
 
@@ -485,6 +611,24 @@ public class InvoiceService implements InvoiceFacade {
                 entity.getCreatedAt(),
                 entity.getUpdatedAt()
         );
+    }
+
+    @Transactional(readOnly = true)
+    public InvoiceDocumentContent getInvoiceDocument(UUID invoiceId) {
+        UUID organizationId = TenantContext.requireOrganizationId();
+        InvoiceEntity entity = invoiceRepository.findByIdAndOrganizationId(invoiceId, organizationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Invoice not found"));
+        DocumentInfo doc = documentFacade.findByIdAndOrganizationId(entity.getDocumentId(), organizationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Invoice document not found"));
+        byte[] content = documentFacade.readObject(doc.objectKey());
+        return new InvoiceDocumentContent(doc.originalFilename(), doc.contentType(), content);
+    }
+
+    public record InvoiceDocumentContent(
+            String filename,
+            String contentType,
+            byte[] content
+    ) {
     }
 
     @Transactional

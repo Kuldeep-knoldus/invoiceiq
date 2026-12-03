@@ -7,8 +7,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   template: `
     <span
       class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide leading-4 whitespace-nowrap"
-      [class]="toneClasses()"
-    >
+      [class]="toneClasses()">
       <span class="material-symbols-outlined text-[14px]" aria-hidden="true">{{ icon() }}</span>
       <span>{{ label() }}</span>
     </span>
