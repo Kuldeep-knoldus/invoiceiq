@@ -60,20 +60,16 @@ export class AuthService {
   }
 
   switchOrganization(organizationId: string): Observable<AuthResponse> {
-    return this.http
-      .post<AuthResponse>('/api/v1/auth/switch-organization', { organizationId })
-      .pipe(
-        tap((res) => {
-          this.setSession(res);
-          this.loadProfile().subscribe();
-        }),
-      );
+    return this.http.post<AuthResponse>('/api/v1/auth/switch-organization', { organizationId }).pipe(
+      tap((res) => {
+        this.setSession(res);
+        this.loadProfile().subscribe();
+      }),
+    );
   }
 
   loadProfile(): Observable<UserProfileResponse> {
-    return this.http
-      .get<UserProfileResponse>('/api/v1/auth/me')
-      .pipe(tap((p) => this._profile.set(p)));
+    return this.http.get<UserProfileResponse>('/api/v1/auth/me').pipe(tap((p) => this._profile.set(p)));
   }
 
   logout(): void {

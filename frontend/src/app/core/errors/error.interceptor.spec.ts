@@ -11,10 +11,7 @@ describe('errorInterceptor', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(withInterceptors([errorInterceptor])),
-        provideHttpClientTesting(),
-      ],
+      providers: [provideHttpClient(withInterceptors([errorInterceptor])), provideHttpClientTesting()],
     });
     http = TestBed.inject(HttpClient);
     httpMock = TestBed.inject(HttpTestingController);
@@ -35,10 +32,7 @@ describe('errorInterceptor', () => {
 
     httpMock
       .expectOne('/api/v1/vendors')
-      .flush(
-        { detail: 'Database temporarily unavailable' },
-        { status: 503, statusText: 'Service Unavailable' },
-      );
+      .flush({ detail: 'Database temporarily unavailable' }, { status: 503, statusText: 'Service Unavailable' });
 
     expect(caught).toBe(true);
     expect(globalErrors.errors().length).toBe(1);

@@ -14,10 +14,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     req.url.includes('/api/v1/auth/logout');
 
   const token = auth.getAccessToken();
-  const authReq =
-    token && !isAuthEndpoint
-      ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
-      : req;
+  const authReq = token && !isAuthEndpoint ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
 
   return next(authReq).pipe(
     catchError((err: HttpErrorResponse) => {

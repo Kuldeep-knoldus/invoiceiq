@@ -1,15 +1,7 @@
 import { DatePipe } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnInit,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { extractApiErrorMessage } from '../../core/api/api-error.util';
-import { NotificationItem, PageResponse } from '../../core/api/api.models';
+import { NotificationService } from '../../core/notifications/notification.service';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 
 @Component({
@@ -62,11 +54,7 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
       } @else if (visibleItems().length === 0) {
         <app-empty-state
           title="No notifications to show"
-          [message]="
-            unreadOnly()
-              ? 'All notifications on this page have been read.'
-              : 'You have no notifications yet.'
-          "
+          [message]="unreadOnly() ? 'All notifications on this page have been read.' : 'You have no notifications yet.'"
           icon="notifications_none" />
       } @else {
         <div class="flex flex-col gap-2.5">
@@ -81,9 +69,7 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
                     class="font-mono text-[11px] uppercase px-2 py-0.5 rounded bg-surface-container text-on-surface-variant">
                     {{ n.notificationType }}
                   </span>
-                  <span class="text-xs text-on-surface-variant">{{
-                    n.createdAt | date: 'medium'
-                  }}</span>
+                  <span class="text-xs text-on-surface-variant">{{ n.createdAt | date: 'medium' }}</span>
                   @if (n.readAt) {
                     <span class="text-[11px] text-on-surface-variant">· Read</span>
                   }
@@ -92,10 +78,7 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
                 <p class="m-0 mt-1 text-[13px] text-on-surface-variant">{{ n.body }}</p>
               </div>
               @if (!n.readAt) {
-                <button
-                  type="button"
-                  class="iq-btn iq-btn-secondary shrink-0"
-                  (click)="markRead(n.id)">
+                <button type="button" class="iq-btn iq-btn-secondary shrink-0" (click)="markRead(n.id)">
                   Mark read
                 </button>
               }
@@ -105,9 +88,7 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
 
         @if (totalPages() > 1) {
           <div class="flex items-center justify-between pt-2">
-            <span class="text-xs text-on-surface-variant">
-              Page {{ page() + 1 }} of {{ totalPages() }}
-            </span>
+            <span class="text-xs text-on-surface-variant"> Page {{ page() + 1 }} of {{ totalPages() }} </span>
             <div class="flex gap-2">
               <button
                 type="button"
@@ -131,54 +112,30 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
   `,
 })
 export class NotificationsComponent implements OnInit {
-  private readonly http = inject(HttpClient);
+  private readonly notificationService = inject(NotificationService);
 
-  readonly items = signal<NotificationItem[]>([]);
-  readonly loading = signal(false);
-  readonly errorMessage = signal<string | null>(null);
+  readonly items = this.notificationService.pageItems;
+  readonly loading = this.notificationService.loading;
+  readonly errorMessage = this.notificationService.errorMessage;
   readonly unreadOnly = signal(false);
-  readonly page = signal(0);
-  readonly totalPages = signal(0);
-  readonly totalElements = signal(0);
+  readonly page = this.notificationService.page;
+  readonly totalPages = this.notificationService.totalPages;
+  readonly totalElements = this.notificationService.totalElements;
 
   readonly unreadCountOnPage = computed(() => this.items().filter((n) => !n.readAt).length);
-  readonly visibleItems = computed(() =>
-    this.unreadOnly() ? this.items().filter((n) => !n.readAt) : this.items(),
-  );
+  readonly visibleItems = computed(() => (this.unreadOnly() ? this.items().filter((n) => !n.readAt) : this.items()));
 
   ngOnInit(): void {
     this.loadPage(0);
   }
 
   loadPage(pageIndex: number): void {
-    this.loading.set(true);
-    this.errorMessage.set(null);
-    this.http
-      .get<PageResponse<NotificationItem>>('/api/v1/notifications', {
-        params: { page: String(pageIndex), size: '20' },
-      })
-      .subscribe({
-        next: (res) => {
-          this.items.set(res.content);
-          this.page.set(res.number);
-          this.totalPages.set(res.totalPages);
-          this.totalElements.set(res.totalElements);
-          this.loading.set(false);
-        },
-        error: (err) => {
-          this.errorMessage.set(extractApiErrorMessage(err, 'Failed to load notifications'));
-          this.loading.set(false);
-        },
-      });
+    this.notificationService.loadPage(pageIndex);
   }
 
   markRead(id: string): void {
-    this.http.post<NotificationItem>(`/api/v1/notifications/${id}/read`, null).subscribe({
-      next: (updated) => {
-        this.items.update((list) => list.map((n) => (n.id === id ? updated : n)));
-      },
-      error: (err) =>
-        this.errorMessage.set(extractApiErrorMessage(err, 'Failed to mark notification read')),
+    this.notificationService.markRead(id).subscribe({
+      error: (err) => this.errorMessage.set(extractApiErrorMessage(err, 'Failed to mark notification read')),
     });
   }
 }

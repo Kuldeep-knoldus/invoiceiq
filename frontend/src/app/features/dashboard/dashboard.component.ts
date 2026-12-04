@@ -1,23 +1,13 @@
 import { HttpClient } from '@angular/common/http';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnDestroy,
-  OnInit,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { extractApiErrorMessage } from '../../core/api/api-error.util';
-import {
-  DashboardSummary,
-  InvoiceStatus,
-  InvoiceSummary,
-  PageResponse,
-} from '../../core/api/api.models';
+import { DashboardSummary, InvoiceStatus, InvoiceSummary, PageResponse } from '../../core/api/api.models';
+import { DataTableComponent } from '../../shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { MoneyDisplayComponent } from '../../shared/components/money-display/money-display.component';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge/status-badge.component';
 
 @Component({
@@ -29,105 +19,99 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
     StatusBadgeComponent,
     MoneyDisplayComponent,
     EmptyStateComponent,
+    DataTableComponent,
+    PageHeaderComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="flex flex-col gap-5">
-      <header class="flex justify-between items-end gap-3 flex-wrap">
-        <div>
-          <h1 class="m-0 font-display text-[26px] font-semibold">Operational Dashboard</h1>
-          @if (dashboard()) {
-            <p class="m-0 mt-1 flex gap-2 text-xs text-on-surface-variant">
-              <span>{{ dashboard()!.fromDate }} to {{ dashboard()!.toDate }}</span>
-              <span aria-hidden="true">·</span>
-              <span>Derived from persisted tenant records</span>
-            </p>
-          }
-        </div>
-        <div class="flex items-end gap-2 flex-wrap">
-          <div>
-            <label class="iq-label" for="dash-from">From</label>
-            <input id="dash-from" type="date" class="iq-input" [(ngModel)]="fromDate" />
-          </div>
-          <div>
-            <label class="iq-label" for="dash-to">To</label>
-            <input id="dash-to" type="date" class="iq-input" [(ngModel)]="toDate" />
-          </div>
-          <button type="button" class="iq-btn iq-btn-secondary" (click)="loadAll()">
-            Apply Range
-          </button>
+    <div class="flex flex-col gap-4">
+      <app-page-header
+        title="Invoices & Overview"
+        [subtitle]="dashboard() ? dashboard()!.fromDate + ' → ' + dashboard()!.toDate : undefined">
+        <button
+          type="button"
+          class="iq-btn iq-btn-secondary py-1.5 px-3 text-xs"
+          (click)="loadAll()"
+          title="Refresh dashboard and invoices">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+          <span>Refresh</span>
+        </button>
+      </app-page-header>
+
+      @if (dashboard(); as d) {
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Invoice summary">
           <button
             type="button"
-            class="iq-btn iq-btn-secondary"
-            (click)="loadAll()"
-            title="Refresh dashboard and invoices">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
-            <span>Refresh</span>
-          </button>
-        </div>
-      </header>
-
-      @if (dashboard()) {
-        <section
-          class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
-          aria-label="Invoice status summary">
-          <div
-            class="iq-card cursor-pointer hover:border-primary flex flex-col gap-2.5 transition-colors"
-            role="button"
-            tabindex="0"
+            class="iq-card text-left cursor-pointer hover:border-primary transition-colors p-3.5 flex flex-col gap-1"
+            [class.border-primary]="statusFilter === ''"
             (click)="selectStatus('')">
-            <span class="text-xs font-medium text-on-surface-variant">Total Invoices</span>
-            <strong class="font-display text-[26px] font-semibold tabular-nums">{{
-              dashboard()!.totalInvoiceCount
+            <span class="text-xs text-on-surface-variant font-medium">Total Invoices</span>
+            <strong class="font-display text-2xl font-semibold tabular-nums">{{ d.totalInvoiceCount }}</strong>
+          </button>
+
+          <button
+            type="button"
+            class="iq-card text-left cursor-pointer hover:border-primary transition-colors p-3.5 flex flex-col gap-1"
+            [class.border-primary]="statusFilter === 'NEEDS_REVIEW'"
+            (click)="selectStatus('NEEDS_REVIEW')">
+            <span class="text-xs text-on-surface-variant font-medium">Needs Review</span>
+            <strong class="font-display text-2xl font-semibold tabular-nums text-warning">{{
+              countByStatuses(['NEEDS_REVIEW'])
             }}</strong>
-          </div>
-          @for (item of dashboard()!.statusBreakdown; track item.status + item.currencyCode) {
-            <div
-              class="iq-card cursor-pointer hover:border-primary flex flex-col gap-2.5 transition-colors"
-              role="button"
-              tabindex="0"
-              (click)="selectStatus(item.status)">
-              <div><app-status-badge [status]="item.status" /></div>
-              <div class="flex items-baseline justify-between gap-2">
-                <strong class="font-display text-[26px] font-semibold tabular-nums">{{
-                  item.count
-                }}</strong>
-                <app-money-display [amount]="item.totalAmount" [currencyCode]="item.currencyCode" />
-              </div>
-            </div>
-          }
+          </button>
+
+          <button
+            type="button"
+            class="iq-card text-left cursor-pointer hover:border-primary transition-colors p-3.5 flex flex-col gap-1"
+            [class.border-primary]="statusFilter === 'PENDING_APPROVAL'"
+            (click)="selectStatus('PENDING_APPROVAL')">
+            <span class="text-xs text-on-surface-variant font-medium">Pending Approval</span>
+            <strong class="font-display text-2xl font-semibold tabular-nums text-info">{{
+              countByStatuses(['PENDING_APPROVAL', 'READY_FOR_APPROVAL'])
+            }}</strong>
+          </button>
+
+          <button
+            type="button"
+            class="iq-card text-left cursor-pointer hover:border-primary transition-colors p-3.5 flex flex-col gap-1"
+            [class.border-primary]="statusFilter === 'APPROVED'"
+            (click)="selectStatus('APPROVED')">
+            <span class="text-xs text-on-surface-variant font-medium">Approved</span>
+            <strong class="font-display text-2xl font-semibold tabular-nums text-success">{{
+              countByStatuses(['APPROVED'])
+            }}</strong>
+          </button>
         </section>
       }
 
-      <section class="iq-card flex flex-wrap items-end gap-3">
-        <div class="min-w-[200px] flex-1 max-w-[280px]">
-          <label class="iq-label" for="filter-status">Status</label>
-          <select
-            id="filter-status"
-            class="iq-select"
-            [(ngModel)]="statusFilter"
-            (ngModelChange)="loadInvoices()">
-            <option value="">All Statuses</option>
-            @for (s of allStatuses; track s) {
-              <option [value]="s">{{ s }}</option>
-            }
-          </select>
-        </div>
-        <div class="min-w-[200px] flex-1 max-w-[280px]">
-          <label class="iq-label" for="filter-number">Invoice Number</label>
-          <input
-            id="filter-number"
-            type="text"
-            class="iq-input font-mono"
-            placeholder="Search invoice #..."
-            [(ngModel)]="invoiceNumberFilter"
-            (keyup.enter)="loadInvoices()" />
-        </div>
-        <div>
-          <button type="button" class="iq-btn iq-btn-secondary" (click)="loadInvoices()">
-            Apply
+      <section class="iq-card p-3 flex flex-wrap items-center gap-2.5">
+        <input
+          id="filter-number"
+          type="text"
+          class="iq-input font-mono flex-1 min-w-[180px]"
+          placeholder="Search invoice #..."
+          aria-label="Search invoice number"
+          [(ngModel)]="invoiceNumberFilter"
+          (keyup.enter)="loadInvoices()" />
+        <select
+          id="filter-status"
+          class="iq-select w-auto min-w-[160px]"
+          aria-label="Filter by status"
+          [(ngModel)]="statusFilter"
+          (ngModelChange)="loadInvoices()">
+          <option value="">All Statuses</option>
+          @for (s of allStatuses; track s) {
+            <option [value]="s">{{ s }}</option>
+          }
+        </select>
+        <input id="dash-from" type="date" class="iq-input w-auto" aria-label="From date" [(ngModel)]="fromDate" />
+        <input id="dash-to" type="date" class="iq-input w-auto" aria-label="To date" [(ngModel)]="toDate" />
+        <button type="button" class="iq-btn iq-btn-secondary py-1.5 px-3 text-xs" (click)="loadAll()">Apply</button>
+        @if (hasFilters()) {
+          <button type="button" class="iq-btn iq-btn-secondary py-1.5 px-3 text-xs" (click)="resetFilters()">
+            Clear
           </button>
-        </div>
+        }
       </section>
 
       @if (errorMessage()) {
@@ -138,51 +122,45 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
           [retryable]="true"
           (retry)="loadAll()" />
       } @else if (loading()) {
-        <div class="iq-card">Loading invoice register...</div>
+        <div class="iq-card text-sm text-on-surface-variant">Loading invoice register...</div>
       } @else if (invoices().length === 0) {
         <app-empty-state
           title="No invoices found"
-          message="Upload a PDF, JPEG, or PNG invoice using the Upload Invoice button to start processing."
+          message="Upload an invoice or place a purchase order to start processing."
           icon="description" />
       } @else {
-        <div class="iq-table-wrap">
-          <table class="iq-table">
-            <thead>
+        <app-data-table>
+          <tr table-head>
+            <th>Invoice #</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Due</th>
+            <th>Total</th>
+            <th></th>
+          </tr>
+          <ng-container table-body>
+            @for (inv of invoices(); track inv.id) {
               <tr>
-                <th>Invoice #</th>
-                <th>Status</th>
-                <th>Invoice Date</th>
-                <th>Due Date</th>
-                <th>Total Amount</th>
-                <th>Created</th>
-                <th>Action</th>
+                <td class="font-mono font-medium">
+                  {{ inv.invoiceNumber || 'Pending extraction' }}
+                </td>
+                <td><app-status-badge [status]="inv.status" /></td>
+                <td class="text-xs">{{ inv.invoiceDate || '—' }}</td>
+                <td class="text-xs">{{ inv.dueDate || '—' }}</td>
+                <td class="font-medium">
+                  <app-money-display [amount]="inv.totalAmount" [currencyCode]="inv.currencyCode" />
+                </td>
+                <td class="text-right">
+                  <a
+                    [routerLink]="['/invoices', inv.id]"
+                    class="iq-btn iq-btn-secondary py-1 px-2.5 text-xs no-underline"
+                    >Open</a
+                  >
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              @for (inv of invoices(); track inv.id) {
-                <tr>
-                  <td class="font-mono">{{ inv.invoiceNumber || 'Pending extraction' }}</td>
-                  <td><app-status-badge [status]="inv.status" /></td>
-                  <td>{{ inv.invoiceDate || '—' }}</td>
-                  <td>{{ inv.dueDate || '—' }}</td>
-                  <td>
-                    <app-money-display
-                      [amount]="inv.totalAmount"
-                      [currencyCode]="inv.currencyCode" />
-                  </td>
-                  <td class="font-mono">{{ inv.createdAt.slice(0, 10) }}</td>
-                  <td>
-                    <a
-                      [routerLink]="['/invoices', inv.id]"
-                      class="iq-btn iq-btn-secondary no-underline"
-                      >Inspect</a
-                    >
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+            }
+          </ng-container>
+        </app-data-table>
       }
     </div>
   `,
@@ -199,6 +177,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   invoiceNumberFilter = '';
   fromDate = '';
   toDate = '';
+
+  readonly hasFilters = computed(() => Boolean(this.statusFilter || this.invoiceNumberFilter.trim()));
 
   readonly allStatuses: InvoiceStatus[] = [
     'UPLOADED',
@@ -226,6 +206,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     window.removeEventListener('invoiceiq:refresh-invoices', this.onRefresh);
     this.stopPolling();
+  }
+
+  countByStatuses(statuses: InvoiceStatus[]): number {
+    const breakdown = this.dashboard()?.statusBreakdown ?? [];
+    return breakdown.filter((item) => statuses.includes(item.status)).reduce((sum, item) => sum + item.count, 0);
   }
 
   private syncPolling(items: InvoiceSummary[]): void {
@@ -273,6 +258,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   selectStatus(status: string): void {
     this.statusFilter = status;
+    this.loadInvoices();
+  }
+
+  resetFilters(): void {
+    this.statusFilter = '';
+    this.invoiceNumberFilter = '';
     this.loadInvoices();
   }
 

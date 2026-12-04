@@ -13,11 +13,9 @@ import { AbstractControl } from '@angular/forms';
         } @else if (control().hasError('email')) {
           Enter a valid email address.
         } @else if (control().hasError('minlength')) {
-          {{ label() }} must be at least
-          {{ control().getError('minlength').requiredLength }} characters.
+          {{ label() }} must be at least {{ control().getError('minlength').requiredLength }} characters.
         } @else if (control().hasError('maxlength')) {
-          {{ label() }} must be at most
-          {{ control().getError('maxlength').requiredLength }} characters.
+          {{ label() }} must be at most {{ control().getError('maxlength').requiredLength }} characters.
         } @else if (control().hasError('min')) {
           {{ label() }} must be at least {{ control().getError('min').min }}.
         } @else if (control().hasError('pattern')) {

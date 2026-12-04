@@ -78,9 +78,7 @@ describe('UsersComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    const select = (fixture.nativeElement as HTMLElement).querySelector(
-      '#role-u-2',
-    ) as HTMLSelectElement;
+    const select = (fixture.nativeElement as HTMLElement).querySelector('#role-u-2') as HTMLSelectElement;
     expect(select.value).toBe('ADMIN');
 
     select.value = 'USER';
@@ -88,10 +86,7 @@ describe('UsersComponent', () => {
 
     const patchReq = httpMock.expectOne('/api/v1/users/u-2/role');
     expect(patchReq.request.method).toBe('PATCH');
-    patchReq.flush(
-      { detail: 'Cannot demote the last active ADMIN' },
-      { status: 409, statusText: 'Conflict' },
-    );
+    patchReq.flush({ detail: 'Cannot demote the last active ADMIN' }, { status: 409, statusText: 'Conflict' });
 
     await fixture.whenStable();
     fixture.detectChanges();

@@ -5,8 +5,11 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { extractApiErrorMessage } from '../../core/api/api-error.util';
 import { OrganizationUser } from '../../core/api/api.models';
 import { Role } from '../../core/auth/auth.models';
+import { CardComponent } from '../../shared/components/card/card.component';
+import { DataTableComponent } from '../../shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { FieldErrorComponent } from '../../shared/components/field-error/field-error.component';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge/status-badge.component';
 
 @Component({
@@ -18,41 +21,36 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
     StatusBadgeComponent,
     EmptyStateComponent,
     FieldErrorComponent,
+    CardComponent,
+    DataTableComponent,
+    PageHeaderComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-col gap-4">
-      <header class="flex justify-between items-center gap-3 flex-wrap">
-        <div>
-          <h1 class="m-0 font-display text-[26px] font-semibold">Users &amp; Roles</h1>
-          <p class="m-0 mt-1 text-xs text-on-surface-variant">
-            Add team members and assign USER, MANAGER, or ADMIN roles for your organization.
-          </p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" class="iq-btn iq-btn-secondary" (click)="loadUsers()">
-            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
-            <span>Refresh</span>
-          </button>
-          <button type="button" class="iq-btn iq-btn-primary" (click)="showForm.set(!showForm())">
-            {{ showForm() ? 'Close Form' : 'Add User' }}
-          </button>
-        </div>
-      </header>
+      <app-page-header
+        title="Users & Roles"
+        subtitle="Add team members and assign USER, MANAGER, or ADMIN roles for your organization.">
+        <button type="button" class="iq-btn iq-btn-secondary" (click)="loadUsers()">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
+          <span>Refresh</span>
+        </button>
+        <button type="button" class="iq-btn iq-btn-primary" (click)="showForm.set(!showForm())">
+          {{ showForm() ? 'Close Form' : 'Add User' }}
+        </button>
+      </app-page-header>
 
       @if (errorMessage()) {
         <div class="iq-alert-error" role="alert">{{ errorMessage() }}</div>
       }
       @if (feedbackMessage()) {
-        <div
-          class="px-3.5 py-2.5 rounded-lg bg-success-container text-on-success-container text-[13px]">
+        <div class="px-3.5 py-2.5 rounded-lg bg-success-container text-on-success-container text-[13px]">
           {{ feedbackMessage() }}
         </div>
       }
 
       @if (showForm()) {
-        <section class="iq-card">
-          <h2 class="m-0 mb-3 font-display text-base font-semibold">Add Organization User</h2>
+        <app-card title="Add Organization User">
           <form
             [formGroup]="userForm"
             (ngSubmit)="createUser()"
@@ -71,9 +69,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
               <app-field-error [control]="userForm.controls.displayName" label="Display name" />
             </div>
             <div>
-              <label class="iq-label" for="u-email"
-                >Email <span class="text-error" aria-hidden="true">*</span></label
-              >
+              <label class="iq-label" for="u-email">Email <span class="text-error" aria-hidden="true">*</span></label>
               <input
                 id="u-email"
                 type="email"
@@ -84,9 +80,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
               <app-field-error [control]="userForm.controls.email" label="Email" />
             </div>
             <div>
-              <label class="iq-label" for="u-pass"
-                >Password <span class="text-error" aria-hidden="true">*</span></label
-              >
+              <label class="iq-label" for="u-pass">Password <span class="text-error" aria-hidden="true">*</span></label>
               <input
                 id="u-pass"
                 type="password"
@@ -98,9 +92,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
               <app-field-error [control]="userForm.controls.password" label="Password" />
             </div>
             <div>
-              <label class="iq-label" for="u-role"
-                >Role <span class="text-error" aria-hidden="true">*</span></label
-              >
+              <label class="iq-label" for="u-role">Role <span class="text-error" aria-hidden="true">*</span></label>
               <select id="u-role" class="iq-select" formControlName="role">
                 @for (r of roles; track r) {
                   <option [value]="r">{{ r }}</option>
@@ -114,7 +106,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
               </button>
             </div>
           </form>
-        </section>
+        </app-card>
       }
 
       @if (loading()) {
@@ -125,45 +117,39 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
           message="Add team members to collaborate on purchase orders, invoices, and approvals."
           icon="group" />
       } @else {
-        <div class="iq-table-wrap">
-          <table class="iq-table">
-            <thead>
+        <app-data-table>
+          <tr table-head>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Joined</th>
+          </tr>
+          <ng-container table-body>
+            @for (u of users(); track u.userId) {
               <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th>Joined</th>
+                <td class="font-medium">{{ u.displayName }}</td>
+                <td class="font-mono text-xs">{{ u.email }}</td>
+                <td class="min-w-[150px]">
+                  <label class="sr-only" [for]="'role-' + u.userId">Role for {{ u.displayName }}</label>
+                  <select
+                    [id]="'role-' + u.userId"
+                    class="iq-select py-1 text-xs font-mono"
+                    [disabled]="updatingUserId() === u.userId"
+                    (change)="onRoleChange(u.userId, $event)">
+                    @for (r of roles; track r) {
+                      <option [value]="r" [selected]="r === u.role">{{ r }}</option>
+                    }
+                  </select>
+                </td>
+                <td><app-status-badge [status]="u.status" /></td>
+                <td class="text-xs text-on-surface-variant">
+                  {{ u.joinedAt | date: 'mediumDate' }}
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              @for (u of users(); track u.userId) {
-                <tr>
-                  <td class="font-medium">{{ u.displayName }}</td>
-                  <td class="font-mono text-xs">{{ u.email }}</td>
-                  <td class="min-w-[150px]">
-                    <label class="sr-only" [for]="'role-' + u.userId"
-                      >Role for {{ u.displayName }}</label
-                    >
-                    <select
-                      [id]="'role-' + u.userId"
-                      class="iq-select py-1 text-xs font-mono"
-                      [disabled]="updatingUserId() === u.userId"
-                      (change)="onRoleChange(u.userId, $event)">
-                      @for (r of roles; track r) {
-                        <option [value]="r" [selected]="r === u.role">{{ r }}</option>
-                      }
-                    </select>
-                  </td>
-                  <td><app-status-badge [status]="u.status" /></td>
-                  <td class="text-xs text-on-surface-variant">
-                    {{ u.joinedAt | date: 'mediumDate' }}
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+            }
+          </ng-container>
+        </app-data-table>
       }
     </div>
   `,

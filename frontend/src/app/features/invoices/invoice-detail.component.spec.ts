@@ -59,9 +59,7 @@ describe('InvoiceDetailComponent', () => {
       updatedAt: '2026-12-01T00:00:00Z',
     });
     httpMock.expectOne('/api/v1/invoices/inv-123/extraction').flush(null);
-    httpMock
-      .expectOne('/api/v1/invoices/inv-123/document')
-      .flush(new Blob(['%PDF'], { type: 'application/pdf' }));
+    httpMock.expectOne('/api/v1/invoices/inv-123/document').flush(new Blob(['%PDF'], { type: 'application/pdf' }));
     httpMock.expectOne('/api/v1/purchase-orders?size=100').flush({
       content: [],
       totalElements: 0,

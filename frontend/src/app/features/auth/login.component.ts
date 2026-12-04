@@ -14,15 +14,12 @@ import { AuthService } from '../../core/auth/auth.service';
       <div
         class="w-full max-w-[460px] bg-surface-lowest border border-outline-variant/75 rounded-xl p-7 flex flex-col gap-5">
         <div class="flex items-center gap-3">
-          <div
-            class="w-10 h-10 rounded-lg bg-primary text-on-primary flex items-center justify-center text-[22px]">
+          <div class="w-10 h-10 rounded-lg bg-primary text-on-primary flex items-center justify-center text-[22px]">
             <span class="material-symbols-outlined" aria-hidden="true">receipt_long</span>
           </div>
           <div>
             <h1 class="m-0 font-display text-[22px] font-semibold">InvoiceIQ</h1>
-            <p class="m-0 mt-0.5 text-xs text-on-surface-variant">
-              Multi-tenant Accounts Payable Platform
-            </p>
+            <p class="m-0 mt-0.5 text-xs text-on-surface-variant">Multi-tenant Accounts Payable Platform</p>
           </div>
         </div>
 
@@ -72,24 +69,14 @@ import { AuthService } from '../../core/auth/auth.service';
             </div>
             <div>
               <label class="iq-label" for="login-password">Password</label>
-              <input
-                id="login-password"
-                type="password"
-                class="iq-input"
-                formControlName="password" />
+              <input id="login-password" type="password" class="iq-input" formControlName="password" />
             </div>
-            <button
-              type="submit"
-              class="iq-btn iq-btn-primary w-full"
-              [disabled]="loginForm.invalid || loading()">
+            <button type="submit" class="iq-btn iq-btn-primary w-full" [disabled]="loginForm.invalid || loading()">
               {{ loading() ? 'Signing in...' : 'Sign In' }}
             </button>
           </form>
         } @else {
-          <form
-            [formGroup]="registerForm"
-            (ngSubmit)="submitRegister()"
-            class="flex flex-col gap-3.5">
+          <form [formGroup]="registerForm" (ngSubmit)="submitRegister()" class="flex flex-col gap-3.5">
             <div>
               <label class="iq-label" for="reg-name">Your Name</label>
               <input id="reg-name" type="text" class="iq-input" formControlName="displayName" />
@@ -100,20 +87,12 @@ import { AuthService } from '../../core/auth/auth.service';
             </div>
             <div>
               <label class="iq-label" for="reg-password">Password (min 10 chars)</label>
-              <input
-                id="reg-password"
-                type="password"
-                class="iq-input"
-                formControlName="password" />
+              <input id="reg-password" type="password" class="iq-input" formControlName="password" />
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
                 <label class="iq-label" for="reg-org">Organization Name</label>
-                <input
-                  id="reg-org"
-                  type="text"
-                  class="iq-input"
-                  formControlName="organizationName" />
+                <input id="reg-org" type="text" class="iq-input" formControlName="organizationName" />
               </div>
               <div>
                 <label class="iq-label" for="reg-slug">Organization Slug</label>
@@ -145,10 +124,7 @@ import { AuthService } from '../../core/auth/auth.service';
                   maxlength="3" />
               </div>
             </div>
-            <button
-              type="submit"
-              class="iq-btn iq-btn-primary w-full"
-              [disabled]="registerForm.invalid || loading()">
+            <button type="submit" class="iq-btn iq-btn-primary w-full" [disabled]="registerForm.invalid || loading()">
               {{ loading() ? 'Creating Organization...' : 'Create Organization & Sign In' }}
             </button>
           </form>
@@ -177,14 +153,8 @@ export class LoginComponent {
     password: ['', [Validators.required, Validators.minLength(10)]],
     organizationName: ['', [Validators.required, Validators.maxLength(255)]],
     organizationSlug: ['', [Validators.required, Validators.pattern(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)]],
-    defaultCountryCode: [
-      'IN',
-      [Validators.required, Validators.minLength(2), Validators.maxLength(2)],
-    ],
-    defaultCurrencyCode: [
-      'INR',
-      [Validators.required, Validators.minLength(3), Validators.maxLength(3)],
-    ],
+    defaultCountryCode: ['IN', [Validators.required, Validators.minLength(2), Validators.maxLength(2)]],
+    defaultCurrencyCode: ['INR', [Validators.required, Validators.minLength(3), Validators.maxLength(3)]],
   });
 
   switchMode(next: 'login' | 'register'): void {

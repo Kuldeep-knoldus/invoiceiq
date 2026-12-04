@@ -1,20 +1,7 @@
 import { JsonPipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnDestroy,
-  OnInit,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
-import {
-  FormsModule,
-  NonNullableFormBuilder,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { FormsModule, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { extractApiErrorMessage } from '../../core/api/api-error.util';
@@ -45,150 +32,75 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="flex flex-col gap-4">
-      <div class="flex justify-between items-center gap-2">
-        <a routerLink="/dashboard" class="iq-btn iq-btn-secondary no-underline">
-          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
-          <span>Back to Register</span>
-        </a>
-        <button type="button" class="iq-btn iq-btn-secondary" (click)="loadInvoice()">
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">refresh</span>
-          <span>Refresh</span>
-        </button>
-      </div>
-
+    <div class="flex flex-col gap-3.5">
       @if (errorMessage()) {
-        <div class="iq-alert-error">{{ errorMessage() }}</div>
+        <div class="iq-alert-error" role="alert">{{ errorMessage() }}</div>
       }
       @if (feedbackMessage()) {
-        <div class="iq-card bg-info-container text-on-info-container">{{ feedbackMessage() }}</div>
+        <div class="px-3.5 py-2.5 rounded-lg bg-info-container text-on-info-container text-sm" role="status">
+          {{ feedbackMessage() }}
+        </div>
       }
 
       @if (invoice(); as inv) {
         @if (inv.status === 'FAILED') {
           <div class="iq-alert-error flex items-start gap-2.5" role="alert">
-            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true"
-              >error</span
-            >
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">error</span>
             <div>
               <div class="font-semibold">Invalid Invoice</div>
               <div class="text-xs mt-0.5">
-                AI analysis or structural validation rejected this document as invalid or not an
-                invoice.
+                AI analysis or structural validation rejected this document as invalid or not an invoice.
               </div>
             </div>
           </div>
         }
-        <header class="iq-card flex flex-wrap justify-between items-center gap-4">
-          <div>
-            <div class="flex items-center gap-3">
-              <h1 class="m-0 font-display text-[22px] font-semibold">
-                {{ inv.invoiceNumber || 'Unnumbered Invoice' }}
-              </h1>
-              <app-status-badge [status]="inv.status" />
+
+        <header class="iq-card p-3.5 flex flex-wrap justify-between items-center gap-3">
+          <div class="flex items-center gap-3 flex-wrap">
+            <a routerLink="/dashboard" class="iq-btn iq-btn-secondary py-1.5 px-2.5 text-xs no-underline">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+              <span>Back</span>
+            </a>
+            <div>
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <h1 class="m-0 font-display text-xl font-semibold">
+                  {{ inv.invoiceNumber || 'Unnumbered Invoice' }}
+                </h1>
+                <app-status-badge [status]="inv.status" />
+              </div>
+              <p class="m-0 mt-0.5 font-mono text-xs text-on-surface-variant">
+                {{ inv.originalFilename }} · {{ (inv.sizeBytes / 1024).toFixed(1) }} KB · v{{ inv.version }}
+              </p>
             </div>
-            <p class="m-0 mt-1 font-mono text-xs text-on-surface-variant">
-              Document: {{ inv.originalFilename }} · {{ (inv.sizeBytes / 1024).toFixed(1) }} KB ·
-              v{{ inv.version }}
-            </p>
           </div>
-          <div class="flex gap-2">
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" class="iq-btn iq-btn-secondary py-1.5 px-2.5 text-xs" (click)="loadInvoice()">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">refresh</span>
+              <span>Refresh</span>
+            </button>
             @if (canReviewOrOperate() && inv.status === 'READY_FOR_APPROVAL') {
-              <button type="button" class="iq-btn iq-btn-primary" (click)="submitForApproval()">
+              <button type="button" class="iq-btn iq-btn-primary py-1.5 px-3 text-xs" (click)="submitForApproval()">
                 Submit for Approval
               </button>
             }
-            @if (
-              canOperate() &&
-              inv.status !== 'APPROVED' &&
-              inv.status !== 'REJECTED' &&
-              inv.status !== 'CANCELLED'
-            ) {
-              <button type="button" class="iq-btn iq-btn-danger" (click)="cancelInvoice()">
-                Cancel Invoice
+            @if (canOperate() && inv.status !== 'APPROVED' && inv.status !== 'REJECTED' && inv.status !== 'CANCELLED') {
+              <button type="button" class="iq-btn iq-btn-danger py-1.5 px-3 text-xs" (click)="cancelInvoice()">
+                Cancel
               </button>
             }
           </div>
         </header>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <section class="iq-card">
-            <h2 class="m-0 mb-3 font-display text-base font-semibold">Header Summary</h2>
-            <dl class="m-0 grid gap-2">
-              <div class="flex justify-between pb-1.5 border-b border-outline-variant/40">
-                <dt class="text-on-surface-variant">Currency</dt>
-                <dd class="m-0 font-medium font-mono">{{ inv.currencyCode }}</dd>
-              </div>
-              <div class="flex justify-between pb-1.5 border-b border-outline-variant/40">
-                <dt class="text-on-surface-variant">Total Amount</dt>
-                <dd class="m-0 font-medium">
-                  <app-money-display [amount]="inv.totalAmount" [currencyCode]="inv.currencyCode" />
-                </dd>
-              </div>
-              <div class="flex justify-between pb-1.5 border-b border-outline-variant/40">
-                <dt class="text-on-surface-variant">Invoice Date</dt>
-                <dd class="m-0 font-medium">{{ inv.invoiceDate || '—' }}</dd>
-              </div>
-              <div class="flex justify-between pb-1.5 border-b border-outline-variant/40">
-                <dt class="text-on-surface-variant">Due Date</dt>
-                <dd class="m-0 font-medium">{{ inv.dueDate || '—' }}</dd>
-              </div>
-              <div class="flex justify-between pb-1.5 border-b border-outline-variant/40">
-                <dt class="text-on-surface-variant">Scan Status</dt>
-                <dd class="m-0 font-medium font-mono">{{ inv.documentScanStatus }}</dd>
-              </div>
-            </dl>
-          </section>
-
-          <section class="iq-card">
-            <h2 class="m-0 mb-3 font-display text-base font-semibold">Purchase Order Matching</h2>
-            @if (canReviewOrOperate()) {
-              <div class="flex gap-2">
-                <select class="iq-select" [(ngModel)]="selectedPoId">
-                  <option value="">Select Purchase Order...</option>
-                  @for (po of purchaseOrders(); track po.id) {
-                    <option [value]="po.id">
-                      {{ po.poNumber }} ({{ po.currencyCode }} {{ po.totalAmount }})
-                    </option>
-                  }
-                </select>
-                <button
-                  type="button"
-                  class="iq-btn iq-btn-secondary shrink-0"
-                  [disabled]="!selectedPoId"
-                  (click)="runPoMatch()">
-                  Run PO Match
-                </button>
-              </div>
-            } @else {
-              <p class="m-0 text-xs text-on-surface-variant">Read-only view for your role.</p>
-            }
-            @if (matchResult(); as m) {
-              <div class="mt-3 flex flex-wrap items-center gap-3">
-                <app-status-badge [status]="m.matchStatus" />
-                <span
-                  >Matched:
-                  <app-money-display [amount]="m.matchedAmount" [currencyCode]="inv.currencyCode"
-                /></span>
-                <span
-                  >Unmatched:
-                  <app-money-display [amount]="m.unmatchedAmount" [currencyCode]="inv.currencyCode"
-                /></span>
-              </div>
-            }
-          </section>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-          <section class="iq-card">
-            <div class="flex items-center justify-between gap-2 flex-wrap mb-3">
-              <h2 class="m-0 font-display text-base font-semibold">Source Invoice Document</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <section class="iq-card p-3.5 lg:col-span-6">
+            <div class="flex items-center justify-between gap-2 flex-wrap mb-2.5">
+              <h2 class="m-0 font-display text-sm font-semibold uppercase tracking-wide text-on-surface-variant">
+                Source Document
+              </h2>
               @if (documentImageUrl()) {
-                <div class="flex items-center gap-2">
-                  <button
-                    type="button"
-                    class="iq-btn iq-btn-secondary py-1 px-2.5 text-xs"
-                    (click)="openDocument()">
+                <div class="flex items-center gap-1.5">
+                  <button type="button" class="iq-btn iq-btn-secondary py-1 px-2.5 text-xs" (click)="openDocument()">
                     Open
                   </button>
                   <button
@@ -222,385 +134,389 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
             }
           </section>
 
-          <section class="iq-card">
-            <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
-              <h2 class="m-0 font-display text-base font-semibold">
-                AI Extraction &amp; Pipeline Progress
-              </h2>
-              @if (extraction(); as ext) {
-                <div class="flex items-center gap-2 text-xs">
-                  <span class="font-mono px-2 py-0.5 rounded bg-surface-container text-on-surface">
-                    {{ ext.modelProvider || 'UNKNOWN' }} · {{ ext.modelName || '—' }}
-                  </span>
-                  @if (ext.validationStatus) {
-                    <app-status-badge [status]="ext.validationStatus" />
+          <div class="lg:col-span-6 flex flex-col gap-3.5">
+            <section class="iq-card p-3.5">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                <div>
+                  <div class="text-on-surface-variant">Total</div>
+                  <div class="font-semibold text-base mt-0.5">
+                    <app-money-display [amount]="inv.totalAmount" [currencyCode]="inv.currencyCode" />
+                  </div>
+                </div>
+                <div>
+                  <div class="text-on-surface-variant">Invoice Date</div>
+                  <div class="font-medium mt-0.5">{{ inv.invoiceDate || '—' }}</div>
+                </div>
+                <div>
+                  <div class="text-on-surface-variant">Due Date</div>
+                  <div class="font-medium mt-0.5">{{ inv.dueDate || '—' }}</div>
+                </div>
+                <div>
+                  <div class="text-on-surface-variant">Scan / Currency</div>
+                  <div class="font-mono font-medium mt-0.5">{{ inv.documentScanStatus }} · {{ inv.currencyCode }}</div>
+                </div>
+              </div>
+            </section>
+
+            @if (canApprove() && inv.status === 'PENDING_APPROVAL') {
+              <section class="iq-card p-3.5 border-primary/40">
+                <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
+                  <h2 class="m-0 font-display text-sm font-semibold">Approval Decision</h2>
+                  @if (pendingApprovalTask(); as task) {
+                    <span class="font-mono text-xs text-on-surface-variant">
+                      Task {{ task.taskId.slice(0, 8) }} · Step {{ task.stepNumber }}
+                    </span>
                   }
                 </div>
-              }
-            </div>
-
-            @if (
-              inv.status === 'UPLOADED' || inv.status === 'QUEUED' || inv.status === 'PROCESSING'
-            ) {
-              <p class="m-0 text-xs text-on-surface-variant">
-                Status is <strong class="font-mono">{{ inv.status }}</strong> — background worker is
-                processing this document. Click <strong>Refresh</strong> in a few seconds.
-              </p>
-            } @else if (extraction(); as ext) {
-              <div class="flex flex-col gap-2">
-                @if (ext.errorCategory || ext.executionStatus === 'FAILED') {
-                  <div class="iq-alert-error text-xs" role="alert">
-                    <strong>AI Extraction Issue ({{ ext.errorCategory || 'FAILED' }}):</strong>
-                    {{ formatAiError(ext.errorCategory) }}
+                @if (pendingApprovalTask(); as task) {
+                  @if (isOwnInvoice()) {
+                    <div class="mb-2.5 px-3 py-2 rounded-lg bg-warning-container text-on-warning-container text-xs">
+                      @if (isAdmin()) {
+                        You uploaded this invoice. As <strong>ADMIN</strong> you can Force Approve with a mandatory
+                        override reason.
+                      } @else {
+                        You uploaded this invoice. Another ADMIN or MANAGER must approve it.
+                      }
+                    </div>
+                  }
+                  <div class="flex flex-wrap gap-2">
+                    <input
+                      type="text"
+                      class="iq-input flex-1 min-w-[200px]"
+                      [placeholder]="
+                        isOwnInvoice() && isAdmin()
+                          ? 'Override / decision reason (required)'
+                          : 'Decision reason (required for rejection)'
+                      "
+                      [(ngModel)]="decisionReason" />
+                    @if (!isOwnInvoice()) {
+                      <button
+                        type="button"
+                        class="iq-btn iq-btn-primary py-1.5 px-3 text-xs"
+                        [disabled]="deciding()"
+                        (click)="decideApproval(task.taskId, 'APPROVED')">
+                        Approve
+                      </button>
+                    } @else if (isAdmin()) {
+                      <button
+                        type="button"
+                        class="iq-btn iq-btn-primary py-1.5 px-3 text-xs"
+                        [disabled]="deciding()"
+                        (click)="decideApproval(task.taskId, 'APPROVED', true)">
+                        Force Approve
+                      </button>
+                    }
+                    @if (!isOwnInvoice() || isAdmin()) {
+                      <button
+                        type="button"
+                        class="iq-btn iq-btn-danger py-1.5 px-3 text-xs"
+                        [disabled]="deciding()"
+                        (click)="decideApproval(task.taskId, 'REJECTED', isOwnInvoice())">
+                        Reject
+                      </button>
+                    }
                   </div>
+                } @else {
+                  <p class="m-0 text-xs text-on-surface-variant">
+                    No pending approval task found for your role on this invoice.
+                  </p>
                 }
-                <div class="flex flex-wrap gap-4 text-xs text-on-surface-variant">
-                  <span
-                    >Execution:
-                    <strong class="font-mono text-on-surface">{{
-                      ext.executionStatus || '—'
-                    }}</strong></span
-                  >
-                  <span
-                    >Tokens (In / Out):
-                    <strong class="font-mono text-on-surface"
-                      >{{ ext.inputTokens ?? '—' }} / {{ ext.outputTokens ?? '—' }}</strong
-                    ></span
-                  >
+              </section>
+            }
+
+            @if (canReviewOrOperate() && inv.status === 'NEEDS_REVIEW') {
+              <section class="iq-card p-3.5">
+                <h2 class="m-0 mb-2.5 font-display text-sm font-semibold">Human Review &amp; Field Correction</h2>
+                <form
+                  [formGroup]="correctionForm"
+                  (ngSubmit)="submitCorrection()"
+                  class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="iq-label" for="corr-num">
+                      Invoice # <span class="text-error" aria-hidden="true">*</span>
+                    </label>
+                    <input
+                      id="corr-num"
+                      type="text"
+                      class="iq-input font-mono"
+                      formControlName="invoiceNumber"
+                      maxlength="128" />
+                    <app-field-error [control]="correctionForm.controls.invoiceNumber" label="Invoice number" />
+                  </div>
+                  <div>
+                    <label class="iq-label" for="corr-total">Total Amount</label>
+                    <input
+                      id="corr-total"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      class="iq-input font-mono"
+                      formControlName="totalAmount" />
+                    <app-field-error [control]="correctionForm.controls.totalAmount" label="Total amount" />
+                  </div>
+                  <div>
+                    <label class="iq-label" for="corr-date">Invoice Date</label>
+                    <input id="corr-date" type="date" class="iq-input" formControlName="invoiceDate" />
+                  </div>
+                  <div>
+                    <label class="iq-label" for="corr-due">Due Date</label>
+                    <input id="corr-due" type="date" class="iq-input" formControlName="dueDate" />
+                  </div>
+                  <div class="col-span-full flex flex-wrap gap-2 items-end">
+                    <div class="flex-1 min-w-[200px]">
+                      <label class="iq-label" for="corr-reason">Correction Reason</label>
+                      <input
+                        id="corr-reason"
+                        type="text"
+                        class="iq-input"
+                        formControlName="reason"
+                        maxlength="512"
+                        placeholder="Verified against source PDF" />
+                    </div>
+                    <button type="submit" class="iq-btn iq-btn-primary py-2 px-3 text-xs">Save &amp; Mark Ready</button>
+                  </div>
+                </form>
+              </section>
+            }
+
+            <section class="iq-card p-3.5 flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2 flex-wrap border-b border-outline-variant/45 pb-2">
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    class="iq-btn py-1 px-2.5 text-xs"
+                    [class.iq-btn-primary]="activeTab() === 'extraction'"
+                    [class.iq-btn-secondary]="activeTab() !== 'extraction'"
+                    (click)="activeTab.set('extraction')">
+                    AI Extraction
+                  </button>
+                  <button
+                    type="button"
+                    class="iq-btn py-1 px-2.5 text-xs"
+                    [class.iq-btn-primary]="activeTab() === 'po'"
+                    [class.iq-btn-secondary]="activeTab() !== 'po'"
+                    (click)="activeTab.set('po')">
+                    PO Match
+                  </button>
+                  <button
+                    type="button"
+                    class="iq-btn py-1 px-2.5 text-xs"
+                    [class.iq-btn-primary]="activeTab() === 'raw'"
+                    [class.iq-btn-secondary]="activeTab() !== 'raw'"
+                    (click)="activeTab.set('raw')">
+                    Raw JSON
+                  </button>
                 </div>
-                @if (extractedView(); as view) {
-                  @if (view.isInvoice === false) {
-                    <div class="iq-alert-error text-xs" role="alert">
-                      <strong>Rejected as Non-Invoice:</strong>
-                      {{ view.rejectionReason || 'Document was classified as not an invoice.' }}
-                    </div>
-                  }
 
-                  <div
-                    class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 p-3 rounded-lg bg-surface-low border border-outline-variant/50 text-xs">
-                    <div>
-                      <div class="text-on-surface-variant">Vendor</div>
-                      <div class="font-semibold text-on-surface truncate">
-                        {{ view.vendorName || '—' }}
-                      </div>
-                    </div>
-                    <div>
-                      <div class="text-on-surface-variant">Vendor Tax ID</div>
-                      <div class="font-mono text-on-surface">{{ view.vendorTaxId || '—' }}</div>
-                    </div>
-                    <div>
-                      <div class="text-on-surface-variant">Invoice #</div>
-                      <div class="font-mono font-semibold text-on-surface">
-                        {{ view.invoiceNumber || '—' }}
-                      </div>
-                    </div>
-                    <div>
-                      <div class="text-on-surface-variant">Invoice Date</div>
-                      <div class="font-medium text-on-surface">{{ view.invoiceDate || '—' }}</div>
-                    </div>
-                    <div>
-                      <div class="text-on-surface-variant">Due Date</div>
-                      <div class="font-medium text-on-surface">{{ view.dueDate || '—' }}</div>
-                    </div>
-                    <div>
-                      <div class="text-on-surface-variant">Currency</div>
-                      <div class="font-mono font-medium text-on-surface">
-                        {{ view.currencyCode || inv.currencyCode }}
-                      </div>
-                    </div>
+                @if (extraction(); as ext) {
+                  <div class="flex items-center gap-2 text-xs">
+                    <span class="font-mono text-on-surface-variant">{{ ext.modelName || '—' }}</span>
+                    @if (ext.validationStatus) {
+                      <app-status-badge [status]="ext.validationStatus" />
+                    }
                   </div>
-
-                  <div
-                    class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-lg bg-surface-low border border-outline-variant/50 text-xs">
-                    <div>
-                      <div class="text-on-surface-variant">Subtotal</div>
-                      <div class="font-medium">
-                        <app-money-display
-                          [amount]="view.subtotalAmount"
-                          [currencyCode]="view.currencyCode || inv.currencyCode" />
-                      </div>
-                    </div>
-                    <div>
-                      <div class="text-on-surface-variant">Discount</div>
-                      <div class="font-medium">
-                        <app-money-display
-                          [amount]="view.discountAmount"
-                          [currencyCode]="view.currencyCode || inv.currencyCode" />
-                      </div>
-                    </div>
-                    <div>
-                      <div class="text-on-surface-variant">Tax</div>
-                      <div class="font-medium">
-                        <app-money-display
-                          [amount]="view.taxAmount"
-                          [currencyCode]="view.currencyCode || inv.currencyCode" />
-                      </div>
-                    </div>
-                    <div>
-                      <div class="text-on-surface-variant">Total</div>
-                      <div class="font-semibold">
-                        <app-money-display
-                          [amount]="view.totalAmount"
-                          [currencyCode]="view.currencyCode || inv.currencyCode" />
-                      </div>
-                    </div>
-                  </div>
-
-                  @if (view.uncertainFields.length > 0) {
-                    <div
-                      class="p-3 rounded-lg bg-warning-container text-on-warning-container text-xs">
-                      <div class="font-semibold mb-1.5">Uncertain / Missing Fields</div>
-                      <div class="flex flex-wrap gap-1.5">
-                        @for (field of view.uncertainFields; track field) {
-                          <span class="px-2 py-0.5 rounded bg-surface-lowest/75 font-mono">{{
-                            field
-                          }}</span>
-                        }
-                      </div>
-                    </div>
-                  }
-
-                  @if (view.lineItems.length > 0) {
-                    <div class="iq-table-wrap">
-                      <table class="iq-table">
-                        <thead>
-                          <tr>
-                            <th>#</th>
-                            <th>Description</th>
-                            <th>Qty</th>
-                            <th>Unit Price</th>
-                            <th>Total</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          @for (li of view.lineItems; track li.lineNumber) {
-                            <tr>
-                              <td class="font-mono text-xs">{{ li.lineNumber }}</td>
-                              <td class="text-xs">{{ li.description }}</td>
-                              <td class="font-mono text-xs">{{ li.quantity ?? '—' }}</td>
-                              <td class="text-xs">
-                                <app-money-display
-                                  [amount]="li.unitPrice"
-                                  [currencyCode]="view.currencyCode || inv.currencyCode" />
-                              </td>
-                              <td class="text-xs font-medium">
-                                <app-money-display
-                                  [amount]="li.lineTotal"
-                                  [currencyCode]="view.currencyCode || inv.currencyCode" />
-                              </td>
-                            </tr>
-                          }
-                        </tbody>
-                      </table>
-                    </div>
-                  }
-
-                  @if (view.taxes.length > 0) {
-                    <div class="iq-table-wrap">
-                      <table class="iq-table">
-                        <thead>
-                          <tr>
-                            <th>Tax</th>
-                            <th>Rate</th>
-                            <th>Taxable</th>
-                            <th>Amount</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          @for (t of view.taxes; track $index) {
-                            <tr>
-                              <td class="font-mono text-xs">
-                                {{ t.taxSchemeCode || '' }} {{ t.taxTypeCode || 'TAX' }}
-                              </td>
-                              <td class="font-mono text-xs">
-                                {{ t.taxRate !== null ? (t.taxRate * 100).toFixed(2) + '%' : '—' }}
-                              </td>
-                              <td class="text-xs">
-                                <app-money-display
-                                  [amount]="t.taxableAmount"
-                                  [currencyCode]="view.currencyCode || inv.currencyCode" />
-                              </td>
-                              <td class="text-xs font-medium">
-                                <app-money-display
-                                  [amount]="t.taxAmount"
-                                  [currencyCode]="view.currencyCode || inv.currencyCode" />
-                              </td>
-                            </tr>
-                          }
-                        </tbody>
-                      </table>
-                    </div>
-                  }
                 }
+              </div>
 
-                <details class="mt-1">
-                  <summary class="text-xs text-on-surface-variant cursor-pointer select-none">
-                    View Raw Extraction JSON
-                  </summary>
+              @if (activeTab() === 'extraction') {
+                @if (inv.status === 'UPLOADED' || inv.status === 'QUEUED' || inv.status === 'PROCESSING') {
+                  <p class="m-0 text-xs text-on-surface-variant">
+                    Status is <strong class="font-mono">{{ inv.status }}</strong> — background worker is processing this
+                    document.
+                  </p>
+                } @else if (extraction(); as ext) {
+                  <div class="flex flex-col gap-2.5">
+                    @if (ext.errorCategory || ext.executionStatus === 'FAILED') {
+                      <div class="iq-alert-error text-xs" role="alert">
+                        <strong>AI Extraction Issue ({{ ext.errorCategory || 'FAILED' }}):</strong>
+                        {{ formatAiError(ext.errorCategory) }}
+                      </div>
+                    }
+                    @if (extractedView(); as view) {
+                      @if (view.isInvoice === false) {
+                        <div class="iq-alert-error text-xs" role="alert">
+                          <strong>Rejected as Non-Invoice:</strong>
+                          {{ view.rejectionReason || 'Document was classified as not an invoice.' }}
+                        </div>
+                      }
+
+                      <div
+                        class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 p-2.5 rounded-lg bg-surface-low border border-outline-variant/50 text-xs">
+                        <div>
+                          <div class="text-on-surface-variant">Vendor</div>
+                          <div class="font-semibold text-on-surface truncate">
+                            {{ view.vendorName || '—' }}
+                          </div>
+                        </div>
+                        <div>
+                          <div class="text-on-surface-variant">Tax ID</div>
+                          <div class="font-mono text-on-surface">{{ view.vendorTaxId || '—' }}</div>
+                        </div>
+                        <div>
+                          <div class="text-on-surface-variant">Invoice #</div>
+                          <div class="font-mono font-semibold text-on-surface">
+                            {{ view.invoiceNumber || '—' }}
+                          </div>
+                        </div>
+                        <div>
+                          <div class="text-on-surface-variant">Subtotal</div>
+                          <div class="font-medium">
+                            <app-money-display
+                              [amount]="view.subtotalAmount"
+                              [currencyCode]="view.currencyCode || inv.currencyCode" />
+                          </div>
+                        </div>
+                        <div>
+                          <div class="text-on-surface-variant">Discount / Tax</div>
+                          <div class="font-medium flex gap-1.5 flex-wrap">
+                            <app-money-display
+                              [amount]="view.discountAmount"
+                              [currencyCode]="view.currencyCode || inv.currencyCode" />
+                            <span>/</span>
+                            <app-money-display
+                              [amount]="view.taxAmount"
+                              [currencyCode]="view.currencyCode || inv.currencyCode" />
+                          </div>
+                        </div>
+                        <div>
+                          <div class="text-on-surface-variant">Extracted Total</div>
+                          <div class="font-semibold">
+                            <app-money-display
+                              [amount]="view.totalAmount"
+                              [currencyCode]="view.currencyCode || inv.currencyCode" />
+                          </div>
+                        </div>
+                      </div>
+
+                      @if (view.uncertainFields.length > 0) {
+                        <div
+                          class="p-2.5 rounded-lg bg-warning-container text-on-warning-container text-xs flex items-center gap-1.5 flex-wrap">
+                          <span class="font-semibold">Flagged:</span>
+                          @for (field of view.uncertainFields; track field) {
+                            <span class="px-2 py-0.5 rounded bg-surface-lowest/75 font-mono">{{ field }}</span>
+                          }
+                        </div>
+                      }
+
+                      @if (view.lineItems.length > 0) {
+                        <div class="iq-table-wrap">
+                          <table class="iq-table">
+                            <thead>
+                              <tr>
+                                <th>#</th>
+                                <th>Description</th>
+                                <th>Qty</th>
+                                <th>Price</th>
+                                <th>Total</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              @for (li of view.lineItems; track li.lineNumber) {
+                                <tr>
+                                  <td class="font-mono text-xs">{{ li.lineNumber }}</td>
+                                  <td class="text-xs">{{ li.description }}</td>
+                                  <td class="font-mono text-xs">{{ li.quantity ?? '—' }}</td>
+                                  <td class="text-xs">
+                                    <app-money-display
+                                      [amount]="li.unitPrice"
+                                      [currencyCode]="view.currencyCode || inv.currencyCode" />
+                                  </td>
+                                  <td class="text-xs font-medium">
+                                    <app-money-display
+                                      [amount]="li.lineTotal"
+                                      [currencyCode]="view.currencyCode || inv.currencyCode" />
+                                  </td>
+                                </tr>
+                              }
+                            </tbody>
+                          </table>
+                        </div>
+                      }
+
+                      @if (view.taxes.length > 0) {
+                        <div class="iq-table-wrap">
+                          <table class="iq-table">
+                            <thead>
+                              <tr>
+                                <th>Tax</th>
+                                <th>Rate</th>
+                                <th>Taxable</th>
+                                <th>Amount</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              @for (t of view.taxes; track $index) {
+                                <tr>
+                                  <td class="font-mono text-xs">
+                                    {{ t.taxSchemeCode || '' }} {{ t.taxTypeCode || 'TAX' }}
+                                  </td>
+                                  <td class="font-mono text-xs">
+                                    {{ t.taxRate !== null ? (t.taxRate * 100).toFixed(2) + '%' : '—' }}
+                                  </td>
+                                  <td class="text-xs">
+                                    <app-money-display
+                                      [amount]="t.taxableAmount"
+                                      [currencyCode]="view.currencyCode || inv.currencyCode" />
+                                  </td>
+                                  <td class="text-xs font-medium">
+                                    <app-money-display
+                                      [amount]="t.taxAmount"
+                                      [currencyCode]="view.currencyCode || inv.currencyCode" />
+                                  </td>
+                                </tr>
+                              }
+                            </tbody>
+                          </table>
+                        </div>
+                      }
+                    }
+                  </div>
+                } @else {
+                  <p class="m-0 text-xs text-on-surface-variant">No AI extraction record found for this invoice yet.</p>
+                }
+              } @else if (activeTab() === 'po') {
+                @if (canReviewOrOperate()) {
+                  <div class="flex gap-2">
+                    <select class="iq-select" [(ngModel)]="selectedPoId">
+                      <option value="">Select Purchase Order...</option>
+                      @for (po of purchaseOrders(); track po.id) {
+                        <option [value]="po.id">{{ po.poNumber }} ({{ po.currencyCode }} {{ po.totalAmount }})</option>
+                      }
+                    </select>
+                    <button
+                      type="button"
+                      class="iq-btn iq-btn-secondary shrink-0"
+                      [disabled]="!selectedPoId"
+                      (click)="runPoMatch()">
+                      Run Match
+                    </button>
+                  </div>
+                } @else {
+                  <p class="m-0 text-xs text-on-surface-variant">Read-only view for your role.</p>
+                }
+                @if (matchResult(); as m) {
+                  <div class="flex flex-wrap items-center gap-3 text-xs">
+                    <app-status-badge [status]="m.matchStatus" />
+                    <span
+                      >Matched: <app-money-display [amount]="m.matchedAmount" [currencyCode]="inv.currencyCode"
+                    /></span>
+                    <span
+                      >Unmatched: <app-money-display [amount]="m.unmatchedAmount" [currencyCode]="inv.currencyCode"
+                    /></span>
+                  </div>
+                }
+              } @else {
+                @if (extraction(); as ext) {
                   <pre
-                    class="m-0 mt-2 p-3 rounded-lg bg-surface-low border border-outline-variant/50 font-mono text-xs overflow-x-auto max-h-[360px]"
+                    class="m-0 p-3 rounded-lg bg-surface-low border border-outline-variant/50 font-mono text-xs overflow-x-auto max-h-[420px]"
                     >{{ ext.resultJson | json }}</pre>
-                </details>
-              </div>
-            } @else {
-              <p class="m-0 text-xs text-on-surface-variant">
-                No AI extraction record found for this invoice yet.
-              </p>
-            }
-          </section>
+                } @else {
+                  <p class="m-0 text-xs text-on-surface-variant">No raw JSON available.</p>
+                }
+              }
+            </section>
+          </div>
         </div>
-
-        @if (canApprove() && inv.status === 'PENDING_APPROVAL') {
-          <section class="iq-card">
-            <div class="flex items-center justify-between gap-2 flex-wrap mb-3">
-              <div>
-                <h2 class="m-0 font-display text-base font-semibold">Approval Decision</h2>
-                <p class="m-0 mt-0.5 text-xs text-on-surface-variant">
-                  Approve or reject this invoice directly. Separation of duties is enforced
-                  server-side.
-                </p>
-              </div>
-              @if (pendingApprovalTask(); as task) {
-                <span class="font-mono text-xs text-on-surface-variant">
-                  Task {{ task.taskId.slice(0, 8) }} · Step {{ task.stepNumber }}
-                </span>
-              }
-            </div>
-            @if (pendingApprovalTask(); as task) {
-              @if (isOwnInvoice()) {
-                <div
-                  class="mb-3 px-3 py-2 rounded-lg bg-warning-container text-on-warning-container text-xs">
-                  @if (isAdmin()) {
-                    You uploaded this invoice. Standard approval is blocked by separation of duties;
-                    as
-                    <strong>ADMIN</strong> you can Force Approve with a mandatory override reason.
-                  } @else {
-                    You uploaded this invoice. Another ADMIN or MANAGER must approve it.
-                  }
-                </div>
-              }
-              @if (isOwnInvoice()) {
-                <div
-                  class="mb-3 px-3 py-2 rounded-lg bg-warning-container text-on-warning-container text-xs">
-                  @if (isAdmin()) {
-                    You uploaded this invoice. Standard approval is blocked by separation of duties;
-                    as
-                    <strong>ADMIN</strong> you can Force Approve with a mandatory override reason.
-                  } @else {
-                    You uploaded this invoice. Another ADMIN or MANAGER must approve it.
-                  }
-                </div>
-              }
-              <div class="flex flex-wrap gap-2">
-                <input
-                  type="text"
-                  class="iq-input flex-1 min-w-[220px]"
-                  [placeholder]="
-                    isOwnInvoice() && isAdmin()
-                      ? 'Override / decision reason (required)'
-                      : 'Decision reason (required for rejection)'
-                  "
-                  [(ngModel)]="decisionReason" />
-                @if (!isOwnInvoice()) {
-                  <button
-                    type="button"
-                    class="iq-btn iq-btn-primary"
-                    [disabled]="deciding()"
-                    (click)="decideApproval(task.taskId, 'APPROVED')">
-                    Approve
-                  </button>
-                } @else if (isAdmin()) {
-                  <button
-                    type="button"
-                    class="iq-btn iq-btn-primary"
-                    [disabled]="deciding()"
-                    (click)="decideApproval(task.taskId, 'APPROVED', true)">
-                    Force Approve (Admin Override)
-                  </button>
-                }
-                @if (!isOwnInvoice() || isAdmin()) {
-                  <button
-                    type="button"
-                    class="iq-btn iq-btn-danger"
-                    [disabled]="deciding()"
-                    (click)="decideApproval(task.taskId, 'REJECTED', isOwnInvoice())">
-                    Reject
-                  </button>
-                }
-              </div>
-            } @else {
-              <p class="m-0 text-xs text-on-surface-variant">
-                No pending approval task found for your role on this invoice.
-              </p>
-            }
-          </section>
-        }
-
-        @if (canReviewOrOperate() && inv.status === 'NEEDS_REVIEW') {
-          <section class="iq-card">
-            <h2 class="m-0 mb-3 font-display text-base font-semibold">
-              Field Correction (Human Review)
-            </h2>
-            <form
-              [formGroup]="correctionForm"
-              (ngSubmit)="submitCorrection()"
-              class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-              <div>
-                <label class="iq-label" for="corr-num"
-                  >Invoice Number <span class="text-error" aria-hidden="true">*</span></label
-                >
-                <input
-                  id="corr-num"
-                  type="text"
-                  class="iq-input font-mono"
-                  formControlName="invoiceNumber"
-                  maxlength="128" />
-                <app-field-error
-                  [control]="correctionForm.controls.invoiceNumber"
-                  label="Invoice number" />
-              </div>
-              <div>
-                <label class="iq-label" for="corr-date">Invoice Date</label>
-                <input id="corr-date" type="date" class="iq-input" formControlName="invoiceDate" />
-              </div>
-              <div>
-                <label class="iq-label" for="corr-due">Due Date</label>
-                <input id="corr-due" type="date" class="iq-input" formControlName="dueDate" />
-              </div>
-              <div>
-                <label class="iq-label" for="corr-total">Total Amount</label>
-                <input
-                  id="corr-total"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  class="iq-input font-mono"
-                  formControlName="totalAmount" />
-                <app-field-error
-                  [control]="correctionForm.controls.totalAmount"
-                  label="Total amount" />
-              </div>
-              <div class="col-span-full">
-                <label class="iq-label" for="corr-reason">Correction Reason</label>
-                <input
-                  id="corr-reason"
-                  type="text"
-                  class="iq-input"
-                  formControlName="reason"
-                  maxlength="512"
-                  placeholder="Verified against source PDF" />
-                <app-field-error
-                  [control]="correctionForm.controls.reason"
-                  label="Correction reason" />
-              </div>
-              <div class="col-span-full">
-                <button type="submit" class="iq-btn iq-btn-primary">
-                  Save Correction &amp; Re-validate
-                </button>
-              </div>
-            </form>
-          </section>
-        }
       }
     </div>
   `,
@@ -634,23 +550,18 @@ export class InvoiceDetailComponent implements OnInit, OnDestroy {
   readonly documentImageUrl = signal<string | null>(null);
   readonly documentLoading = signal(false);
   readonly documentError = signal<string | null>(null);
+  readonly activeTab = signal<'extraction' | 'po' | 'raw'>('extraction');
 
-  readonly isPdf = computed(() =>
-    (this.invoice()?.contentType ?? '').toLowerCase().includes('pdf'),
-  );
-  readonly isImage = computed(() =>
-    (this.invoice()?.contentType ?? '').toLowerCase().startsWith('image/'),
-  );
+  readonly isPdf = computed(() => (this.invoice()?.contentType ?? '').toLowerCase().includes('pdf'));
+  readonly isImage = computed(() => (this.invoice()?.contentType ?? '').toLowerCase().startsWith('image/'));
 
   readonly extractedView = computed(() => {
     const raw = this.extraction()?.resultJson;
     if (!raw || typeof raw !== 'object') {
       return null;
     }
-    const asStr = (v: unknown): string | null =>
-      typeof v === 'string' && v.trim() ? v.trim() : null;
-    const asNum = (v: unknown): number | null =>
-      typeof v === 'number' && !Number.isNaN(v) ? v : null;
+    const asStr = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v.trim() : null);
+    const asNum = (v: unknown): number | null => (typeof v === 'number' && !Number.isNaN(v) ? v : null);
     const rawLines = Array.isArray(raw['lineItems']) ? raw['lineItems'] : [];
     const rawTaxes = Array.isArray(raw['taxes']) ? raw['taxes'] : [];
     const rawUncertain = Array.isArray(raw['uncertainFields']) ? raw['uncertainFields'] : [];
@@ -668,9 +579,7 @@ export class InvoiceDetailComponent implements OnInit, OnDestroy {
       discountAmount: asNum(raw['discountAmount']),
       taxAmount: asNum(raw['taxAmount']),
       totalAmount: asNum(raw['totalAmount']),
-      uncertainFields: rawUncertain.filter(
-        (f): f is string => typeof f === 'string' && f.length > 0,
-      ),
+      uncertainFields: rawUncertain.filter((f): f is string => typeof f === 'string' && f.length > 0),
       lineItems: rawLines.map((item: Record<string, unknown>, idx: number) => ({
         lineNumber: asNum(item['lineNumber']) ?? idx + 1,
         description: asStr(item['description']) ?? '—',
@@ -706,11 +615,9 @@ export class InvoiceDetailComponent implements OnInit, OnDestroy {
     this.invoiceId = this.route.snapshot.paramMap.get('id') ?? '';
     this.loadInvoice();
     this.loadDocument();
-    this.http
-      .get<PageResponse<PurchaseOrder>>('/api/v1/purchase-orders', { params: { size: '100' } })
-      .subscribe({
-        next: (page) => this.purchaseOrders.set(page.content),
-      });
+    this.http.get<PageResponse<PurchaseOrder>>('/api/v1/purchase-orders', { params: { size: '100' } }).subscribe({
+      next: (page) => this.purchaseOrders.set(page.content),
+    });
   }
 
   ngOnDestroy(): void {
@@ -733,22 +640,20 @@ export class InvoiceDetailComponent implements OnInit, OnDestroy {
     }
     this.documentLoading.set(true);
     this.documentError.set(null);
-    this.http
-      .get(`/api/v1/invoices/${this.invoiceId}/document`, { responseType: 'blob' })
-      .subscribe({
-        next: (blob) => {
-          this.revokeDocumentUrl();
-          const url = URL.createObjectURL(blob);
-          this.rawDocumentObjectUrl = url;
-          this.documentImageUrl.set(url);
-          this.documentPreviewUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(url));
-          this.documentLoading.set(false);
-        },
-        error: (err) => {
-          this.documentLoading.set(false);
-          this.documentError.set(extractApiErrorMessage(err, 'Failed to load invoice document'));
-        },
-      });
+    this.http.get(`/api/v1/invoices/${this.invoiceId}/document`, { responseType: 'blob' }).subscribe({
+      next: (blob) => {
+        this.revokeDocumentUrl();
+        const url = URL.createObjectURL(blob);
+        this.rawDocumentObjectUrl = url;
+        this.documentImageUrl.set(url);
+        this.documentPreviewUrl.set(this.sanitizer.bypassSecurityTrustResourceUrl(url));
+        this.documentLoading.set(false);
+      },
+      error: (err) => {
+        this.documentLoading.set(false);
+        this.documentError.set(extractApiErrorMessage(err, 'Failed to load invoice document'));
+      },
+    });
   }
 
   formatAiError(errorCategory: string | null): string {
@@ -815,12 +720,10 @@ export class InvoiceDetailComponent implements OnInit, OnDestroy {
       },
       error: (err) => this.errorMessage.set(extractApiErrorMessage(err, 'Failed to load invoice')),
     });
-    this.http
-      .get<InvoiceExtractionSummary>(`/api/v1/invoices/${this.invoiceId}/extraction`)
-      .subscribe({
-        next: (ext) => this.extraction.set(ext ?? null),
-        error: () => this.extraction.set(null),
-      });
+    this.http.get<InvoiceExtractionSummary>(`/api/v1/invoices/${this.invoiceId}/extraction`).subscribe({
+      next: (ext) => this.extraction.set(ext ?? null),
+      error: () => this.extraction.set(null),
+    });
   }
 
   runPoMatch(): void {
@@ -828,12 +731,10 @@ export class InvoiceDetailComponent implements OnInit, OnDestroy {
       return;
     }
     this.errorMessage.set(null);
-    this.http
-      .post<MatchResult>(`/api/v1/invoices/${this.invoiceId}/match/${this.selectedPoId}`, null)
-      .subscribe({
-        next: (res) => this.matchResult.set(res),
-        error: (err) => this.errorMessage.set(extractApiErrorMessage(err, 'PO match failed')),
-      });
+    this.http.post<MatchResult>(`/api/v1/invoices/${this.invoiceId}/match/${this.selectedPoId}`, null).subscribe({
+      next: (res) => this.matchResult.set(res),
+      error: (err) => this.errorMessage.set(extractApiErrorMessage(err, 'PO match failed')),
+    });
   }
 
   submitCorrection(): void {
@@ -852,8 +753,7 @@ export class InvoiceDetailComponent implements OnInit, OnDestroy {
           this.feedbackMessage.set('Correction saved and invoice routed to READY_FOR_APPROVAL.');
           this.loadInvoice();
         },
-        error: (err) =>
-          this.errorMessage.set(extractApiErrorMessage(err, 'Failed to apply correction')),
+        error: (err) => this.errorMessage.set(extractApiErrorMessage(err, 'Failed to apply correction')),
       });
   }
 
@@ -872,9 +772,7 @@ export class InvoiceDetailComponent implements OnInit, OnDestroy {
     const reason = this.decisionReason.trim();
     if ((decision === 'REJECTED' || forceOverride) && !reason) {
       this.errorMessage.set(
-        forceOverride
-          ? 'Override reason is required for ADMIN self-approval.'
-          : 'Rejection reason is required.',
+        forceOverride ? 'Override reason is required for ADMIN self-approval.' : 'Rejection reason is required.',
       );
       return;
     }
@@ -910,8 +808,7 @@ export class InvoiceDetailComponent implements OnInit, OnDestroy {
         this.feedbackMessage.set('Invoice submitted for approval.');
         this.loadInvoice();
       },
-      error: (err) =>
-        this.errorMessage.set(extractApiErrorMessage(err, 'Submit for approval failed')),
+      error: (err) => this.errorMessage.set(extractApiErrorMessage(err, 'Submit for approval failed')),
     });
   }
 

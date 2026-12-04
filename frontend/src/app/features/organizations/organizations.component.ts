@@ -1,12 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnInit,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { extractApiErrorMessage } from '../../core/api/api-error.util';
 import { ManagedOrganization } from '../../core/api/api.models';
@@ -46,9 +39,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
         <div class="iq-alert-error" role="alert">{{ errorMessage() }}</div>
       }
       @if (feedbackMessage()) {
-        <div
-          class="px-3.5 py-2.5 rounded-lg bg-success-container text-on-success-container text-sm"
-          role="status">
+        <div class="px-3.5 py-2.5 rounded-lg bg-success-container text-on-success-container text-sm" role="status">
           {{ feedbackMessage() }}
         </div>
       }
@@ -63,9 +54,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
             (ngSubmit)="saveOrganization()"
             class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div>
-              <label class="iq-label" for="org-name">
-                Name <span class="text-error" aria-hidden="true">*</span>
-              </label>
+              <label class="iq-label" for="org-name"> Name <span class="text-error" aria-hidden="true">*</span> </label>
               <input
                 id="org-name"
                 type="text"
@@ -76,9 +65,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
               <app-field-error [control]="orgForm.controls.name" label="Name" />
             </div>
             <div>
-              <label class="iq-label" for="org-slug">
-                Slug <span class="text-error" aria-hidden="true">*</span>
-              </label>
+              <label class="iq-label" for="org-slug"> Slug <span class="text-error" aria-hidden="true">*</span> </label>
               <input
                 id="org-slug"
                 type="text"
@@ -123,18 +110,10 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
             </div>
             <div class="col-span-full flex gap-2">
               <button type="submit" class="iq-btn iq-btn-primary" [disabled]="saving()">
-                {{
-                  saving()
-                    ? 'Saving...'
-                    : editingOrgId()
-                      ? 'Update Organization'
-                      : 'Create Organization'
-                }}
+                {{ saving() ? 'Saving...' : editingOrgId() ? 'Update Organization' : 'Create Organization' }}
               </button>
               @if (editingOrgId()) {
-                <button type="button" class="iq-btn iq-btn-secondary" (click)="cancelEdit()">
-                  Cancel
-                </button>
+                <button type="button" class="iq-btn iq-btn-secondary" (click)="cancelEdit()">Cancel</button>
               }
             </div>
           </form>
@@ -169,8 +148,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
                   <td class="font-medium">
                     <span>{{ org.name }}</span>
                     @if (org.active) {
-                      <span
-                        class="ml-2 px-2 py-0.5 rounded bg-primary text-on-primary text-xs font-medium">
+                      <span class="ml-2 px-2 py-0.5 rounded bg-primary text-on-primary text-xs font-medium">
                         Active
                       </span>
                     }
@@ -236,12 +214,7 @@ export class OrganizationsComponent implements OnInit {
     name: ['', [Validators.required, Validators.maxLength(255)]],
     slug: [
       '',
-      [
-        Validators.required,
-        Validators.minLength(2),
-        Validators.maxLength(120),
-        Validators.pattern(/^[a-z0-9-]+$/),
-      ],
+      [Validators.required, Validators.minLength(2), Validators.maxLength(120), Validators.pattern(/^[a-z0-9-]+$/)],
     ],
     defaultCountryCode: ['IN', [Validators.minLength(2), Validators.maxLength(2)]],
     defaultCurrencyCode: ['INR', [Validators.minLength(3), Validators.maxLength(3)]],
@@ -327,9 +300,7 @@ export class OrganizationsComponent implements OnInit {
         this.saving.set(false);
         this.cancelEdit();
         this.feedbackMessage.set(
-          editId
-            ? `Updated organization "${saved.name}".`
-            : `Created organization "${saved.name}".`,
+          editId ? `Updated organization "${saved.name}".` : `Created organization "${saved.name}".`,
         );
         this.auth.loadProfile().subscribe();
         this.loadOrganizations();
@@ -348,8 +319,7 @@ export class OrganizationsComponent implements OnInit {
         this.feedbackMessage.set('Switched active organization.');
         this.loadOrganizations();
       },
-      error: (err) =>
-        this.errorMessage.set(extractApiErrorMessage(err, 'Failed to switch organization')),
+      error: (err) => this.errorMessage.set(extractApiErrorMessage(err, 'Failed to switch organization')),
     });
   }
 
@@ -362,8 +332,7 @@ export class OrganizationsComponent implements OnInit {
         this.auth.loadProfile().subscribe();
         this.loadOrganizations();
       },
-      error: (err) =>
-        this.errorMessage.set(extractApiErrorMessage(err, 'Failed to delete organization')),
+      error: (err) => this.errorMessage.set(extractApiErrorMessage(err, 'Failed to delete organization')),
     });
   }
 }

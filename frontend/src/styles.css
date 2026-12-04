@@ -1,44 +1,77 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-primary: #004549;
+  --color-primary: #111827;
   --color-on-primary: #ffffff;
-  --color-primary-container: #0f5e63;
-  --color-on-primary-container: #92d5da;
-  --color-secondary: #ac3400;
+  --color-primary-container: #1f2937;
+  --color-on-primary-container: #d1fae5;
+  --color-secondary: #059669;
   --color-on-secondary: #ffffff;
 
-  --color-success: #166534;
-  --color-success-container: #dcfce7;
-  --color-on-success-container: #14532d;
-  --color-warning: #b45309;
+  --color-success: #059669;
+  --color-success-container: #d1fae5;
+  --color-on-success-container: #065f46;
+  --color-warning: #d97706;
   --color-warning-container: #fef3c7;
   --color-on-warning-container: #78350f;
-  --color-info: #0369a1;
+  --color-info: #0284c7;
   --color-info-container: #e0f2fe;
   --color-on-info-container: #0c4a6e;
-  --color-error: #ba1a1a;
-  --color-error-container: #ffdad6;
-  --color-on-error-container: #93000a;
+  --color-error: #dc2626;
+  --color-error-container: #fee2e2;
+  --color-on-error-container: #991b1b;
 
-  --color-surface: #f4f9f9;
+  --color-surface: #f7f8fa;
   --color-surface-lowest: #ffffff;
-  --color-surface-low: #edf3f3;
-  --color-surface-container: #e6eeee;
-  --color-surface-high: #dee7e7;
-  --color-on-surface: #191c1c;
-  --color-on-surface-variant: #3f4849;
-  --color-outline: #6f7979;
-  --color-outline-variant: #bfc8c9;
+  --color-surface-low: #f3f4f6;
+  --color-surface-container: #e5e7eb;
+  --color-surface-high: #d1d5db;
+  --color-on-surface: #111827;
+  --color-on-surface-variant: #4b5563;
+  --color-outline: #9ca3af;
+  --color-outline-variant: #e5e7eb;
 
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-body: 'IBM Plex Sans', sans-serif;
-  --font-mono: 'IBM Plex Mono', monospace;
+  --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
 @layer base {
   html {
     @apply m-0 min-h-full;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    --color-primary: #3b82f6;
+    --color-on-primary: #ffffff;
+    --color-primary-container: #2563eb;
+    --color-on-primary-container: #dbeafe;
+    --color-secondary: #38bdf8;
+    --color-on-secondary: #082f49;
+
+    --color-success: #34d399;
+    --color-success-container: #064e3b;
+    --color-on-success-container: #a7f3d0;
+    --color-warning: #fbbf24;
+    --color-warning-container: #451a03;
+    --color-on-warning-container: #fde68a;
+    --color-info: #38bdf8;
+    --color-info-container: #0c4a6e;
+    --color-on-info-container: #bae6fd;
+    --color-error: #f87171;
+    --color-error-container: #450a0a;
+    --color-on-error-container: #fecaca;
+
+    --color-surface: #070b14;
+    --color-surface-lowest: #0d1424;
+    --color-surface-low: #131d33;
+    --color-surface-container: #1b2845;
+    --color-surface-high: #263759;
+    --color-on-surface: #e2e8f0;
+    --color-on-surface-variant: #94a3b8;
+    --color-outline: #475569;
+    --color-outline-variant: #1e293b;
   }
 
   body {
@@ -59,49 +92,49 @@
 
 @layer components {
   .iq-card {
-    @apply bg-surface-lowest border border-outline-variant/65 rounded-xl p-4;
+    @apply bg-surface-lowest border border-outline-variant rounded-xl p-4 shadow-[0_1px_2px_rgba(17,24,39,0.04)];
   }
   .iq-btn {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium cursor-pointer border border-transparent transition-colors duration-150 disabled:opacity-55 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-2;
+    @apply inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium cursor-pointer border border-transparent transition-all duration-150 active:scale-[0.99] disabled:opacity-55 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-secondary focus-visible:outline-offset-2;
   }
   .iq-btn-primary {
-    @apply bg-primary text-on-primary hover:bg-primary-container;
+    @apply bg-primary text-on-primary shadow-xs hover:bg-primary-container;
   }
   .iq-btn-secondary {
-    @apply bg-surface-lowest text-on-surface border-outline-variant hover:bg-surface-low;
+    @apply bg-surface-lowest text-on-surface border-outline-variant shadow-[0_1px_2px_rgba(17,24,39,0.03)] hover:bg-surface-low;
   }
   .iq-btn-danger {
-    @apply bg-error-container text-on-error-container border-error/25;
+    @apply bg-error-container text-on-error-container border-error/25 hover:bg-error/15;
   }
   .iq-input,
   .iq-select {
-    @apply w-full px-3 py-2 rounded-lg border border-outline-variant bg-surface-lowest text-on-surface text-sm focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15;
+    @apply w-full px-3 py-2 rounded-lg border border-outline-variant bg-surface-lowest text-on-surface text-sm transition-shadow focus:outline-none focus:border-secondary focus:ring-3 focus:ring-secondary/15;
   }
   .iq-label {
     @apply block mb-1 text-xs font-medium text-on-surface-variant;
   }
   .iq-table-wrap {
-    @apply w-full overflow-x-auto bg-surface-lowest border border-outline-variant/65 rounded-xl;
+    @apply w-full overflow-x-auto bg-surface-lowest border border-outline-variant rounded-xl shadow-[0_1px_2px_rgba(17,24,39,0.04)];
   }
   .iq-table {
     @apply w-full border-collapse text-left;
   }
   .iq-table th {
-    @apply px-3.5 py-2.5 text-xs font-semibold tracking-wide uppercase text-on-surface-variant bg-surface-low border-b border-outline-variant whitespace-nowrap;
+    @apply px-3.5 py-2.5 text-[11px] font-semibold tracking-wider uppercase text-on-surface-variant bg-surface-low/90 border-b border-outline-variant whitespace-nowrap;
   }
   .iq-table td {
-    @apply px-3.5 py-2.5 h-11 border-b border-outline-variant/45 align-middle;
+    @apply px-3.5 py-2.5 h-11 border-b border-outline-variant/65 align-middle;
   }
   .iq-table tbody tr:hover {
-    @apply bg-surface;
+    @apply bg-surface/90;
   }
   .iq-alert-error {
     @apply px-3.5 py-2.5 rounded-lg bg-error-container text-on-error-container text-sm;
   }
   .iq-nav-link {
-    @apply flex items-center gap-2.5 px-3 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface text-sm font-medium no-underline transition-colors;
+    @apply flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-300 hover:bg-white/8 hover:text-white text-sm font-medium no-underline transition-colors;
   }
   .iq-nav-link.iq-nav-link-active {
-    @apply bg-primary text-on-primary hover:bg-primary hover:text-on-primary;
+    @apply bg-emerald-500/15 text-emerald-300 border border-emerald-400/25 hover:bg-emerald-500/20 hover:text-emerald-200;
   }
 }

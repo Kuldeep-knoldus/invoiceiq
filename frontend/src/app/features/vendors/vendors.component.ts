@@ -1,48 +1,45 @@
 import { HttpClient } from '@angular/common/http';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnInit,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { extractApiErrorMessage } from '../../core/api/api-error.util';
 import { PageResponse, Vendor } from '../../core/api/api.models';
 import { AuthService } from '../../core/auth/auth.service';
+import { CardComponent } from '../../shared/components/card/card.component';
+import { DataTableComponent } from '../../shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { FieldErrorComponent } from '../../shared/components/field-error/field-error.component';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge/status-badge.component';
 
 @Component({
   selector: 'app-vendors',
   standalone: true,
-  imports: [ReactiveFormsModule, StatusBadgeComponent, EmptyStateComponent, FieldErrorComponent],
+  imports: [
+    ReactiveFormsModule,
+    StatusBadgeComponent,
+    EmptyStateComponent,
+    FieldErrorComponent,
+    CardComponent,
+    DataTableComponent,
+    PageHeaderComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-col gap-4">
-      <header class="flex justify-between items-center gap-3 flex-wrap">
-        <div>
-          <h1 class="m-0 font-display text-[26px] font-semibold">Vendors</h1>
-          <p class="m-0 mt-1 text-xs text-on-surface-variant">
-            Manage supplier master records for invoices and purchase orders.
-          </p>
-        </div>
+      <app-page-header title="Vendors" subtitle="Manage supplier master records for invoices and purchase orders.">
         @if (canCreate()) {
           <button type="button" class="iq-btn iq-btn-primary" (click)="showForm.set(!showForm())">
             {{ showForm() ? 'Close Form' : 'Add Vendor' }}
           </button>
         }
-      </header>
+      </app-page-header>
 
       @if (errorMessage()) {
         <div class="iq-alert-error">{{ errorMessage() }}</div>
       }
 
       @if (canCreate() && showForm()) {
-        <section class="iq-card">
-          <h2 class="m-0 mb-3 font-display text-base font-semibold">Create Vendor</h2>
+        <app-card title="Create Vendor">
           <form
             [formGroup]="vendorForm"
             (ngSubmit)="createVendor()"
@@ -80,12 +77,10 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
                 maxlength="3" />
             </div>
             <div class="col-span-full">
-              <button type="submit" class="iq-btn iq-btn-primary" [disabled]="vendorForm.invalid">
-                Save Vendor
-              </button>
+              <button type="submit" class="iq-btn iq-btn-primary" [disabled]="vendorForm.invalid">Save Vendor</button>
             </div>
           </form>
-        </section>
+        </app-card>
       }
 
       @if (vendors().length === 0) {
@@ -94,30 +89,26 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
           message="Add vendor master records to associate uploaded invoices and purchase orders."
           icon="storefront" />
       } @else {
-        <div class="iq-table-wrap">
-          <table class="iq-table">
-            <thead>
+        <app-data-table>
+          <tr table-head>
+            <th>Code</th>
+            <th>Legal Name</th>
+            <th>Country</th>
+            <th>Currency</th>
+            <th>Status</th>
+          </tr>
+          <ng-container table-body>
+            @for (v of vendors(); track v.id) {
               <tr>
-                <th>Code</th>
-                <th>Legal Name</th>
-                <th>Country</th>
-                <th>Currency</th>
-                <th>Status</th>
+                <td class="font-mono">{{ v.vendorCode || '—' }}</td>
+                <td>{{ v.legalName }}</td>
+                <td class="font-mono">{{ v.countryCode }}</td>
+                <td class="font-mono">{{ v.defaultCurrencyCode }}</td>
+                <td><app-status-badge [status]="v.status" /></td>
               </tr>
-            </thead>
-            <tbody>
-              @for (v of vendors(); track v.id) {
-                <tr>
-                  <td class="font-mono">{{ v.vendorCode || '—' }}</td>
-                  <td>{{ v.legalName }}</td>
-                  <td class="font-mono">{{ v.countryCode }}</td>
-                  <td class="font-mono">{{ v.defaultCurrencyCode }}</td>
-                  <td><app-status-badge [status]="v.status" /></td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+            }
+          </ng-container>
+        </app-data-table>
       }
     </div>
   `,

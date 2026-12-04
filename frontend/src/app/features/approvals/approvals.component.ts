@@ -1,12 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnInit,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { extractApiErrorMessage } from '../../core/api/api-error.util';
@@ -77,10 +70,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
                     class="iq-input flex-1 min-w-[220px]"
                     placeholder="Decision reason (required for rejection)"
                     [(ngModel)]="reasons[task.taskId]" />
-                  <button
-                    type="button"
-                    class="iq-btn iq-btn-primary"
-                    (click)="decide(task.taskId, 'APPROVED')">
+                  <button type="button" class="iq-btn iq-btn-primary" (click)="decide(task.taskId, 'APPROVED')">
                     Approve
                   </button>
                   @if (isAdmin()) {
@@ -91,10 +81,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
                       Force Approve
                     </button>
                   }
-                  <button
-                    type="button"
-                    class="iq-btn iq-btn-danger"
-                    (click)="decide(task.taskId, 'REJECTED')">
+                  <button type="button" class="iq-btn iq-btn-danger" (click)="decide(task.taskId, 'REJECTED')">
                     Reject
                   </button>
                 </div>
@@ -145,9 +132,7 @@ export class ApprovalsComponent implements OnInit {
     const reason = (this.reasons[taskId] ?? '').trim();
     if ((decision === 'REJECTED' || forceOverride) && !reason) {
       this.errorMessage.set(
-        forceOverride
-          ? 'Override reason is required for ADMIN force approval.'
-          : 'Rejection reason is required.',
+        forceOverride ? 'Override reason is required for ADMIN force approval.' : 'Rejection reason is required.',
       );
       return;
     }

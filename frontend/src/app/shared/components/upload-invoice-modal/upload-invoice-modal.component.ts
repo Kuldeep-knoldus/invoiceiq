@@ -1,13 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnDestroy,
-  OnInit,
-  inject,
-  output,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, inject, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { extractApiErrorMessage } from '../../../core/api/api-error.util';
@@ -41,17 +33,14 @@ const ALLOWED_EXTENSIONS = /\.(pdf|jpe?g|png|webp|gif|bmp|tiff?|heic|heif)$/i;
   imports: [FormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div
-      class="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4"
-      (click)="closed.emit()">
+    <div class="fixed inset-0 z-50 bg-black/45 flex items-center justify-center p-4" (click)="closed.emit()">
       <div
         class="w-full max-w-md bg-surface-lowest border border-outline-variant rounded-xl shadow-xl overflow-hidden"
         role="dialog"
         aria-modal="true"
         aria-labelledby="upload-title"
         (click)="$event.stopPropagation()">
-        <header
-          class="flex items-start justify-between px-5 py-4 border-b border-outline-variant/50">
+        <header class="flex items-start justify-between px-5 py-4 border-b border-outline-variant/50">
           <div>
             <h2 id="upload-title" class="m-0 font-display text-lg font-semibold">Upload Invoice</h2>
             <p class="m-0 mt-0.5 text-xs text-on-surface-variant">
@@ -77,9 +66,7 @@ const ALLOWED_EXTENSIONS = /\.(pdf|jpe?g|png|webp|gif|bmp|tiff?|heic|heif)$/i;
               @if (stage === 'ANALYZING') {
                 <div
                   class="px-4 py-3 rounded-lg bg-info-container text-on-info-container text-sm flex items-center gap-2.5">
-                  <span
-                    class="material-symbols-outlined animate-spin text-[20px]"
-                    aria-hidden="true"
+                  <span class="material-symbols-outlined animate-spin text-[20px]" aria-hidden="true"
                     >progress_activity</span
                   >
                   <div>
@@ -91,9 +78,7 @@ const ALLOWED_EXTENSIONS = /\.(pdf|jpe?g|png|webp|gif|bmp|tiff?|heic|heif)$/i;
                 </div>
               } @else if (stage === 'INVALID') {
                 <div class="iq-alert-error flex items-start gap-2.5" role="alert">
-                  <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true"
-                    >error</span
-                  >
+                  <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">error</span>
                   <div>
                     <div class="font-semibold">Invalid Invoice Detected</div>
                     <div class="text-xs mt-0.5">{{ analysisMessage() }}</div>
@@ -103,9 +88,7 @@ const ALLOWED_EXTENSIONS = /\.(pdf|jpe?g|png|webp|gif|bmp|tiff?|heic|heif)$/i;
                 <div
                   class="px-4 py-3 rounded-lg bg-warning-container text-on-warning-container text-sm flex items-start gap-2.5"
                   role="alert">
-                  <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true"
-                    >warning</span
-                  >
+                  <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">warning</span>
                   <div>
                     <div class="font-semibold">Valid Invoice — Pending Human Review</div>
                     <div class="text-xs mt-0.5">{{ analysisMessage() }}</div>
@@ -115,9 +98,7 @@ const ALLOWED_EXTENSIONS = /\.(pdf|jpe?g|png|webp|gif|bmp|tiff?|heic|heif)$/i;
                 <div
                   class="px-4 py-3 rounded-lg bg-success-container text-on-success-container text-sm flex items-start gap-2.5"
                   role="status">
-                  <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true"
-                    >check_circle</span
-                  >
+                  <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">check_circle</span>
                   <div>
                     <div class="font-semibold">Valid Invoice Read Successfully</div>
                     <div class="text-xs mt-0.5">{{ analysisMessage() }}</div>
@@ -142,17 +123,13 @@ const ALLOWED_EXTENSIONS = /\.(pdf|jpe?g|png|webp|gif|bmp|tiff?|heic|heif)$/i;
             </div>
 
             <div>
-              <span class="iq-label">
-                Invoice Document <span class="text-error" aria-hidden="true">*</span>
-              </span>
+              <span class="iq-label"> Invoice Document <span class="text-error" aria-hidden="true">*</span> </span>
 
               @if (selectedFile(); as file) {
                 <div
                   class="p-3.5 rounded-lg border border-primary/40 bg-primary/5 flex items-center justify-between gap-3">
                   <div class="flex items-center gap-2.5 min-w-0">
-                    <span
-                      class="material-symbols-outlined text-primary text-[22px] shrink-0"
-                      aria-hidden="true"
+                    <span class="material-symbols-outlined text-primary text-[22px] shrink-0" aria-hidden="true"
                       >description</span
                     >
                     <div class="min-w-0">
@@ -183,14 +160,10 @@ const ALLOWED_EXTENSIONS = /\.(pdf|jpe?g|png|webp|gif|bmp|tiff?|heic|heif)$/i;
                   (dragover)="onDragOver($event)"
                   (dragleave)="dragging.set(false)"
                   (drop)="onDrop($event)">
-                  <span
-                    class="material-symbols-outlined text-primary text-[28px]"
-                    aria-hidden="true"
+                  <span class="material-symbols-outlined text-primary text-[28px]" aria-hidden="true"
                     >cloud_upload</span
                   >
-                  <span class="text-sm font-medium text-on-surface">
-                    Click to choose a file or drag &amp; drop
-                  </span>
+                  <span class="text-sm font-medium text-on-surface"> Click to choose a file or drag &amp; drop </span>
                   <span class="text-xs text-on-surface-variant"
                     >PDF, PNG, JPEG, WEBP, GIF, BMP, TIFF, or HEIC up to 20 MB</span
                   >
@@ -211,29 +184,19 @@ const ALLOWED_EXTENSIONS = /\.(pdf|jpe?g|png|webp|gif|bmp|tiff?|heic|heif)$/i;
           }
         </div>
 
-        <footer
-          class="px-5 py-3.5 bg-surface-low border-t border-outline-variant/50 flex justify-end gap-2">
+        <footer class="px-5 py-3.5 bg-surface-low border-t border-outline-variant/50 flex justify-end gap-2">
           @if (analysisStage(); as stage) {
             <button type="button" class="iq-btn iq-btn-secondary" (click)="finishAndClose()">
               {{ stage === 'ANALYZING' ? 'Run in Background' : 'Close' }}
             </button>
             @if (uploadedResult(); as res) {
-              <button
-                type="button"
-                class="iq-btn iq-btn-primary"
-                (click)="openUploadedInvoice(res.invoiceId)">
+              <button type="button" class="iq-btn iq-btn-primary" (click)="openUploadedInvoice(res.invoiceId)">
                 {{ stage === 'NEEDS_REVIEW' ? 'Open for Review' : 'View Invoice' }}
               </button>
             }
           } @else {
-            <button type="button" class="iq-btn iq-btn-secondary" (click)="closed.emit()">
-              Cancel
-            </button>
-            <button
-              type="button"
-              class="iq-btn iq-btn-primary"
-              [disabled]="submitting()"
-              (click)="submit()">
+            <button type="button" class="iq-btn iq-btn-secondary" (click)="closed.emit()">Cancel</button>
+            <button type="button" class="iq-btn iq-btn-primary" [disabled]="submitting()" (click)="submit()">
               <span class="material-symbols-outlined" aria-hidden="true">upload_file</span>
               <span>{{ submitting() ? 'Uploading...' : 'Upload & Analyze' }}</span>
             </button>
@@ -257,9 +220,7 @@ export class UploadInvoiceModalComponent implements OnInit, OnDestroy {
   readonly fileError = signal<string | null>(null);
   readonly errorMessage = signal<string | null>(null);
   readonly uploadedResult = signal<InvoiceUploadResult | null>(null);
-  readonly analysisStage = signal<
-    'ANALYZING' | 'INVALID' | 'NEEDS_REVIEW' | 'VALID' | 'TIMEOUT' | null
-  >(null);
+  readonly analysisStage = signal<'ANALYZING' | 'INVALID' | 'NEEDS_REVIEW' | 'VALID' | 'TIMEOUT' | null>(null);
   readonly analysisMessage = signal<string>('');
   selectedVendorId = '';
   private pollTimer: ReturnType<typeof setInterval> | null = null;
@@ -401,20 +362,18 @@ export class UploadInvoiceModalComponent implements OnInit, OnDestroy {
             this.analysisMessage.set(
               'Invoice was read, but some fields or validation checks are doubtful and require human review.',
             );
-            this.http
-              .get<InvoiceExtractionSummary>(`/api/v1/invoices/${invoiceId}/extraction`)
-              .subscribe({
-                next: (ext) => {
-                  if (ext?.errorCategory) {
-                    this.analysisMessage.set(
-                      `AI extraction issue (${ext.errorCategory}). Invoice has been routed for human review.`,
-                    );
-                  }
-                },
-                error: () => {
-                  /* Keep default review message */
-                },
-              });
+            this.http.get<InvoiceExtractionSummary>(`/api/v1/invoices/${invoiceId}/extraction`).subscribe({
+              next: (ext) => {
+                if (ext?.errorCategory) {
+                  this.analysisMessage.set(
+                    `AI extraction issue (${ext.errorCategory}). Invoice has been routed for human review.`,
+                  );
+                }
+              },
+              error: () => {
+                /* Keep default review message */
+              },
+            });
             this.emitRefreshEvents();
           } else if (
             inv.status === 'READY_FOR_APPROVAL' ||
@@ -441,9 +400,7 @@ export class UploadInvoiceModalComponent implements OnInit, OnDestroy {
           if (this.pollAttempts >= 15) {
             this.stopPolling();
             this.analysisStage.set('TIMEOUT');
-            this.analysisMessage.set(
-              'Check the invoice register or notifications for the final status.',
-            );
+            this.analysisMessage.set('Check the invoice register or notifications for the final status.');
           }
         },
       });

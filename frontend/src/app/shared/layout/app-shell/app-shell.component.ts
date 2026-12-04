@@ -1,16 +1,17 @@
-import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   OnDestroy,
   OnInit,
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { NotificationItem, PageResponse } from '../../../core/api/api.models';
 import { AuthService } from '../../../core/auth/auth.service';
+import { NotificationService } from '../../../core/notifications/notification.service';
 import { UploadInvoiceModalComponent } from '../../components/upload-invoice-modal/upload-invoice-modal.component';
 
 @Component({
@@ -18,142 +19,201 @@ import { UploadInvoiceModalComponent } from '../../components/upload-invoice-mod
   standalone: true,
   imports: [RouterOutlet, RouterLink, RouterLinkActive, UploadInvoiceModalComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    '(document:click)': 'onDocumentClick($event)',
+    '(document:keydown.escape)': 'closePopovers()',
+  },
   template: `
     <div class="min-h-screen flex bg-surface">
       @if (mobileNavOpen()) {
-        <div
-          class="fixed inset-0 z-40 bg-black/40 lg:hidden"
-          (click)="mobileNavOpen.set(false)"></div>
+        <div class="fixed inset-0 z-40 bg-black/40 lg:hidden" (click)="mobileNavOpen.set(false)"></div>
       }
 
       <aside
-        class="w-[240px] shrink-0 bg-surface-low border-r border-outline-variant/65 flex flex-col justify-between p-4 fixed inset-y-0 left-0 z-45 transition-transform duration-200 lg:static lg:translate-x-0"
+        class="w-[244px] shrink-0 bg-[#0b1117] text-slate-100 border-r border-slate-800/80 flex flex-col justify-between fixed inset-y-0 left-0 z-45 transition-all duration-200 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:translate-x-0"
+        [class.p-4]="!sidebarCollapsed()"
+        [class.p-2.5]="sidebarCollapsed()"
+        [class.lg:w-[244px]]="!sidebarCollapsed()"
+        [class.lg:w-[72px]]="sidebarCollapsed()"
         [class.-translate-x-full]="!mobileNavOpen()"
         [class.translate-x-0]="mobileNavOpen()">
         <div class="flex flex-col gap-5">
-          <div class="flex items-center gap-2.5 px-1.5 pt-1">
+          <div
+            class="flex items-center gap-2.5 pt-1"
+            [class.px-1.5]="!sidebarCollapsed()"
+            [class.justify-center]="sidebarCollapsed()">
             <div
-              class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center text-[20px]">
+              class="w-8 h-8 rounded-lg bg-emerald-500 text-slate-950 flex items-center justify-center text-[20px] shadow-sm shrink-0">
               <span class="material-symbols-outlined" aria-hidden="true">receipt_long</span>
             </div>
-            <span class="font-display text-[17px] font-semibold tracking-tight">InvoiceIQ</span>
+            @if (!sidebarCollapsed()) {
+              <span class="font-display text-[17px] font-semibold tracking-tight text-white">InvoiceIQ</span>
+            }
           </div>
 
-          <div
-            class="flex flex-col gap-1 px-2.5 py-2 rounded-lg bg-surface-container border border-outline-variant/55">
-            <label class="sr-only" for="org-switcher">Active Organization</label>
-            <select
-              id="org-switcher"
-              class="border-0 bg-transparent text-[13px] font-semibold text-on-surface p-0 w-full cursor-pointer focus:outline-none"
-              (change)="onOrgSwitch($event)">
-              @if (profile()?.memberships?.length) {
-                @for (m of profile()!.memberships; track m.organizationId) {
-                  <option
-                    [value]="m.organizationId"
-                    [selected]="m.organizationId === (session()?.organizationId ?? '')">
-                    {{ m.organizationName }}
+          @if (!sidebarCollapsed()) {
+            <div class="flex flex-col gap-1 px-2.5 py-2 rounded-lg bg-white/5 border border-white/10">
+              <label class="sr-only" for="org-switcher">Active Organization</label>
+              <select
+                id="org-switcher"
+                class="border-0 bg-transparent text-[13px] font-semibold text-white p-0 w-full cursor-pointer focus:outline-none [&>option]:text-slate-900"
+                (change)="onOrgSwitch($event)">
+                @if (profile()?.memberships?.length) {
+                  @for (m of profile()!.memberships; track m.organizationId) {
+                    <option
+                      [value]="m.organizationId"
+                      [selected]="m.organizationId === (session()?.organizationId ?? '')">
+                      {{ m.organizationName }}
+                    </option>
+                  }
+                } @else {
+                  <option [value]="session()?.organizationId ?? ''" selected>
+                    {{ session()?.organizationName }}
                   </option>
                 }
-              } @else {
-                <option [value]="session()?.organizationId ?? ''" selected>
-                  {{ session()?.organizationName }}
-                </option>
-              }
-            </select>
-            <span class="font-mono text-[11px] text-on-surface-variant">{{ session()?.role }}</span>
-          </div>
+              </select>
+              <span class="font-mono text-[11px] text-emerald-400">{{ session()?.role }}</span>
+            </div>
+          }
 
-          <nav
-            aria-label="Primary navigation"
-            class="flex flex-col gap-1"
-            (click)="mobileNavOpen.set(false)">
-            <a routerLink="/dashboard" routerLinkActive="iq-nav-link-active" class="iq-nav-link">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true"
-                >dashboard</span
-              >
-              <span>Dashboard &amp; Invoices</span>
+          <nav aria-label="Primary navigation" class="flex flex-col gap-1" (click)="mobileNavOpen.set(false)">
+            <a
+              routerLink="/dashboard"
+              routerLinkActive="iq-nav-link-active"
+              class="iq-nav-link"
+              [class.justify-center]="sidebarCollapsed()"
+              [class.px-2]="sidebarCollapsed()"
+              title="Dashboard & Invoices">
+              <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">dashboard</span>
+              @if (!sidebarCollapsed()) {
+                <span>Dashboard &amp; Invoices</span>
+              }
             </a>
             <a
               routerLink="/purchase-orders"
               routerLinkActive="iq-nav-link-active"
-              class="iq-nav-link">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true"
-                >shopping_cart</span
-              >
-              <span>Purchase Orders</span>
+              class="iq-nav-link"
+              [class.justify-center]="sidebarCollapsed()"
+              [class.px-2]="sidebarCollapsed()"
+              title="Purchase Orders">
+              <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">shopping_cart</span>
+              @if (!sidebarCollapsed()) {
+                <span>Purchase Orders</span>
+              }
             </a>
-            <a routerLink="/vendors" routerLinkActive="iq-nav-link-active" class="iq-nav-link">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true"
-                >storefront</span
-              >
-              <span>Vendors</span>
+            <a
+              routerLink="/vendors"
+              routerLinkActive="iq-nav-link-active"
+              class="iq-nav-link"
+              [class.justify-center]="sidebarCollapsed()"
+              [class.px-2]="sidebarCollapsed()"
+              title="Vendors">
+              <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">storefront</span>
+              @if (!sidebarCollapsed()) {
+                <span>Vendors</span>
+              }
             </a>
             @if (canViewApprovals()) {
-              <a routerLink="/approvals" routerLinkActive="iq-nav-link-active" class="iq-nav-link">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true"
-                  >approval</span
-                >
-                <span>Approvals</span>
+              <a
+                routerLink="/approvals"
+                routerLinkActive="iq-nav-link-active"
+                class="iq-nav-link"
+                [class.justify-center]="sidebarCollapsed()"
+                [class.px-2]="sidebarCollapsed()"
+                title="Approvals">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">approval</span>
+                @if (!sidebarCollapsed()) {
+                  <span>Approvals</span>
+                }
               </a>
             }
-            <a routerLink="/assistant" routerLinkActive="iq-nav-link-active" class="iq-nav-link">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true"
-                >smart_toy</span
-              >
-              <span>Financial Q&amp;A</span>
+            <a
+              routerLink="/assistant"
+              routerLinkActive="iq-nav-link-active"
+              class="iq-nav-link"
+              [class.justify-center]="sidebarCollapsed()"
+              [class.px-2]="sidebarCollapsed()"
+              title="Financial Q&A">
+              <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">smart_toy</span>
+              @if (!sidebarCollapsed()) {
+                <span>Financial Q&amp;A</span>
+              }
             </a>
             <a
               routerLink="/notifications"
               routerLinkActive="iq-nav-link-active"
-              class="iq-nav-link">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true"
-                >notifications</span
-              >
-              <span>Notifications</span>
+              class="iq-nav-link"
+              [class.justify-center]="sidebarCollapsed()"
+              [class.px-2]="sidebarCollapsed()"
+              title="Notifications">
+              <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">notifications</span>
+              @if (!sidebarCollapsed()) {
+                <span>Notifications</span>
+              }
             </a>
             <a
               routerLink="/organizations"
               routerLinkActive="iq-nav-link-active"
-              class="iq-nav-link">
-              <span class="material-symbols-outlined text-[18px]" aria-hidden="true"
-                >corporate_fare</span
-              >
-              <span>Organizations</span>
+              class="iq-nav-link"
+              [class.justify-center]="sidebarCollapsed()"
+              [class.px-2]="sidebarCollapsed()"
+              title="Organizations">
+              <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">corporate_fare</span>
+              @if (!sidebarCollapsed()) {
+                <span>Organizations</span>
+              }
             </a>
             @if (canManageUsers()) {
-              <a routerLink="/users" routerLinkActive="iq-nav-link-active" class="iq-nav-link">
-                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">group</span>
-                <span>Users &amp; Roles</span>
+              <a
+                routerLink="/users"
+                routerLinkActive="iq-nav-link-active"
+                class="iq-nav-link"
+                [class.justify-center]="sidebarCollapsed()"
+                [class.px-2]="sidebarCollapsed()"
+                title="Users & Roles">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">group</span>
+                @if (!sidebarCollapsed()) {
+                  <span>Users &amp; Roles</span>
+                }
               </a>
             }
+            <a
+              routerLink="/platform"
+              routerLinkActive="iq-nav-link-active"
+              class="iq-nav-link"
+              [class.justify-center]="sidebarCollapsed()"
+              [class.px-2]="sidebarCollapsed()"
+              title="Platform & Roadmap">
+              <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">hub</span>
+              @if (!sidebarCollapsed()) {
+                <span>Platform &amp; Roadmap</span>
+              }
+            </a>
           </nav>
         </div>
 
-        <div class="pt-3.5 border-t border-outline-variant/65 flex items-center gap-2.5">
-          <div
-            class="w-8 h-8 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center text-xs font-semibold shrink-0">
-            {{ initials() }}
-          </div>
-          <div class="min-w-0 flex-1">
-            <p class="m-0 text-xs font-semibold truncate">{{ session()?.displayName }}</p>
-            <p class="m-0 font-mono text-[11px] text-on-surface-variant truncate">
-              {{ session()?.email }}
-            </p>
-          </div>
+        <div class="hidden lg:block pt-3 border-t border-white/10">
           <button
             type="button"
-            class="p-1 text-on-surface-variant hover:text-on-surface cursor-pointer"
-            title="Sign out"
-            aria-label="Sign out"
-            (click)="auth.logout()">
-            <span class="material-symbols-outlined text-[18px]">logout</span>
+            class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-white/10 cursor-pointer border-0 bg-transparent transition-colors"
+            [class.justify-center]="sidebarCollapsed()"
+            aria-label="Toggle sidebar"
+            [attr.aria-expanded]="!sidebarCollapsed()"
+            [title]="sidebarCollapsed() ? 'Expand sidebar' : 'Collapse sidebar'"
+            (click)="toggleSidebar()">
+            <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">{{
+              sidebarCollapsed() ? 'chevron_right' : 'chevron_left'
+            }}</span>
+            @if (!sidebarCollapsed()) {
+              <span>Collapse</span>
+            }
           </button>
         </div>
       </aside>
 
       <div class="flex-1 min-w-0 flex flex-col">
         <header
-          class="bg-surface-lowest border-b border-outline-variant/65 px-6 py-3 flex items-center justify-between gap-4">
+          class="sticky top-0 z-30 bg-surface-lowest/95 backdrop-blur-xs border-b border-outline-variant/65 px-6 py-3 flex items-center justify-between gap-4">
           <div class="flex items-center gap-3">
             <button
               type="button"
@@ -170,7 +230,7 @@ import { UploadInvoiceModalComponent } from '../../components/upload-invoice-mod
           </div>
 
           <div class="flex items-center gap-2.5">
-            <div class="relative">
+            <div class="relative" #notificationContainer>
               <button
                 type="button"
                 class="iq-btn iq-btn-secondary"
@@ -231,14 +291,69 @@ import { UploadInvoiceModalComponent } from '../../components/upload-invoice-mod
             </div>
 
             @if (canUpload()) {
-              <button
-                type="button"
-                class="iq-btn iq-btn-primary"
-                (click)="uploadModalOpen.set(true)">
+              <button type="button" class="iq-btn iq-btn-primary" (click)="uploadModalOpen.set(true)">
                 <span class="material-symbols-outlined" aria-hidden="true">upload_file</span>
                 <span>Upload Invoice</span>
               </button>
             }
+
+            <div class="relative" #userMenuContainer>
+              <button
+                type="button"
+                class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center text-xs font-semibold cursor-pointer border border-outline-variant/60 hover:opacity-90 transition-opacity"
+                aria-label="User menu"
+                [attr.aria-expanded]="userMenuOpen()"
+                [title]="session()?.displayName ?? 'User menu'"
+                (click)="toggleUserMenu()">
+                {{ initials() }}
+              </button>
+
+              @if (userMenuOpen()) {
+                <div
+                  class="absolute right-0 top-[calc(100%+8px)] w-64 z-40 bg-surface-lowest border border-outline-variant rounded-xl shadow-lg p-3 flex flex-col gap-2.5">
+                  <div class="pb-2 border-b border-outline-variant">
+                    <div class="text-xs font-semibold text-on-surface truncate">
+                      {{ session()?.displayName }}
+                    </div>
+                    <div class="font-mono text-[11px] text-on-surface-variant truncate">
+                      {{ session()?.email }}
+                    </div>
+                    <div class="mt-1.5 flex items-center gap-1.5 flex-wrap">
+                      <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-surface-low text-on-surface">
+                        {{ session()?.organizationName }}
+                      </span>
+                      <span
+                        class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 font-semibold">
+                        {{ session()?.role }}
+                      </span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs font-medium text-on-surface bg-transparent border-0 hover:bg-surface-low cursor-pointer"
+                    (click)="toggleTheme()">
+                    <span class="flex items-center gap-2">
+                      <span class="material-symbols-outlined text-[17px]" aria-hidden="true">{{
+                        darkMode() ? 'light_mode' : 'dark_mode'
+                      }}</span>
+                      <span>{{ darkMode() ? 'Light Theme' : 'Dark Theme' }}</span>
+                    </span>
+                    <span class="font-mono text-[10px] text-on-surface-variant">{{
+                      darkMode() ? 'Dark' : 'Light'
+                    }}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-error bg-transparent border-0 hover:bg-error-container/60 cursor-pointer"
+                    (click)="auth.logout()">
+                    <span class="material-symbols-outlined text-[17px]" aria-hidden="true">logout</span>
+                    <span>Sign Out</span>
+                  </button>
+                </div>
+              }
+            </div>
           </div>
         </header>
 
@@ -249,25 +364,28 @@ import { UploadInvoiceModalComponent } from '../../components/upload-invoice-mod
     </div>
 
     @if (uploadModalOpen()) {
-      <app-upload-invoice-modal
-        (closed)="uploadModalOpen.set(false)"
-        (uploaded)="onInvoiceUploaded()" />
+      <app-upload-invoice-modal (closed)="uploadModalOpen.set(false)" (uploaded)="onInvoiceUploaded()" />
     }
   `,
 })
 export class AppShellComponent implements OnInit, OnDestroy {
   readonly auth = inject(AuthService);
-  private readonly http = inject(HttpClient);
+  private readonly notificationService = inject(NotificationService);
+  private readonly notificationContainer = viewChild<ElementRef<HTMLElement>>('notificationContainer');
+  private readonly userMenuContainer = viewChild<ElementRef<HTMLElement>>('userMenuContainer');
   private readonly refreshNotificationsListener = (): void => this.loadNotifications();
 
   readonly session = this.auth.session;
   readonly profile = this.auth.profile;
   readonly mobileNavOpen = signal(false);
+  readonly sidebarCollapsed = signal(this.readStoredSidebarState());
   readonly uploadModalOpen = signal(false);
   readonly notificationsOpen = signal(false);
-  readonly notifications = signal<NotificationItem[]>([]);
+  readonly userMenuOpen = signal(false);
+  readonly darkMode = signal(this.readStoredTheme());
+  readonly notifications = this.notificationService.headerNotifications;
 
-  readonly unreadCount = computed(() => this.notifications().filter((n) => !n.readAt).length);
+  readonly unreadCount = this.notificationService.unreadCount;
 
   readonly canUpload = computed(() => this.auth.hasAnyRole('ADMIN', 'USER'));
 
@@ -285,6 +403,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
   });
 
   ngOnInit(): void {
+    this.applyTheme(this.darkMode());
     if (!this.profile()) {
       this.auth.loadProfile().subscribe();
     }
@@ -293,16 +412,15 @@ export class AppShellComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    window.removeEventListener(
-      'invoiceiq:refresh-notifications',
-      this.refreshNotificationsListener,
-    );
+    window.removeEventListener('invoiceiq:refresh-notifications', this.refreshNotificationsListener);
   }
 
   onOrgSwitch(event: Event): void {
     const orgId = (event.target as HTMLSelectElement).value;
     if (orgId && orgId !== this.session()?.organizationId) {
-      this.auth.switchOrganization(orgId).subscribe();
+      this.auth.switchOrganization(orgId).subscribe({
+        next: () => this.loadNotifications(),
+      });
     }
   }
 
@@ -310,25 +428,90 @@ export class AppShellComponent implements OnInit, OnDestroy {
     const next = !this.notificationsOpen();
     this.notificationsOpen.set(next);
     if (next) {
+      this.userMenuOpen.set(false);
       this.loadNotifications();
     }
   }
 
+  toggleUserMenu(): void {
+    const next = !this.userMenuOpen();
+    this.userMenuOpen.set(next);
+    if (next) {
+      this.notificationsOpen.set(false);
+    }
+  }
+
+  toggleTheme(): void {
+    const next = !this.darkMode();
+    this.darkMode.set(next);
+    this.applyTheme(next);
+    try {
+      localStorage.setItem('invoiceiq:theme', next ? 'dark' : 'light');
+    } catch {
+      /* Ignore storage quota/access errors */
+    }
+  }
+
+  toggleSidebar(): void {
+    const next = !this.sidebarCollapsed();
+    this.sidebarCollapsed.set(next);
+    try {
+      localStorage.setItem('invoiceiq:sidebar-collapsed', String(next));
+    } catch {
+      /* Ignore storage quota/access errors */
+    }
+  }
+
+  private readStoredSidebarState(): boolean {
+    try {
+      return localStorage.getItem('invoiceiq:sidebar-collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  }
+
+  closePopovers(): void {
+    if (this.notificationsOpen()) {
+      this.notificationsOpen.set(false);
+    }
+    if (this.userMenuOpen()) {
+      this.userMenuOpen.set(false);
+    }
+  }
+
+  onDocumentClick(event: MouseEvent): void {
+    const target = event.target;
+    if (!(target instanceof Node)) {
+      return;
+    }
+    const notifEl = this.notificationContainer()?.nativeElement;
+    if (this.notificationsOpen() && notifEl && !notifEl.contains(target)) {
+      this.notificationsOpen.set(false);
+    }
+    const userEl = this.userMenuContainer()?.nativeElement;
+    if (this.userMenuOpen() && userEl && !userEl.contains(target)) {
+      this.userMenuOpen.set(false);
+    }
+  }
+
+  private readStoredTheme(): boolean {
+    try {
+      return localStorage.getItem('invoiceiq:theme') === 'dark';
+    } catch {
+      return false;
+    }
+  }
+
+  private applyTheme(dark: boolean): void {
+    document.documentElement.classList.toggle('dark', dark);
+  }
+
   loadNotifications(): void {
-    this.http.get<PageResponse<NotificationItem>>('/api/v1/notifications').subscribe({
-      next: (page) => this.notifications.set(page.content),
-      error: () => {
-        /* Ignore transient notification fetch failure */
-      },
-    });
+    this.notificationService.loadHeaderNotifications();
   }
 
   markRead(id: string): void {
-    this.http.post<NotificationItem>(`/api/v1/notifications/${id}/read`, null).subscribe({
-      next: (updated) => {
-        this.notifications.update((list) => list.map((n) => (n.id === id ? updated : n)));
-      },
-    });
+    this.notificationService.markRead(id).subscribe();
   }
 
   onInvoiceUploaded(): void {

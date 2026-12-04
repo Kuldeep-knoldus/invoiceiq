@@ -2,8 +2,7 @@ import { formatAssistantAnswer } from './assistant.component';
 
 describe('formatAssistantAnswer', () => {
   it('converts markdown bold, inline code, and bullet lists into safe HTML', () => {
-    const input =
-      'Summary for **Test**:\n- Total: **1** (`INR 100.00`)\n- Unsafe: <script>alert(1)</script>';
+    const input = 'Summary for **Test**:\n- Total: **1** (`INR 100.00`)\n- Unsafe: <script>alert(1)</script>';
     const html = formatAssistantAnswer(input);
 
     expect(html).toContain('<strong>Test</strong>');

@@ -15,58 +15,50 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
         path: 'dashboard',
-        loadComponent: () =>
-          import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+        loadComponent: () => import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
       },
       {
         path: 'invoices/:id',
         loadComponent: () =>
-          import('./features/invoices/invoice-detail.component').then(
-            (m) => m.InvoiceDetailComponent,
-          ),
+          import('./features/invoices/invoice-detail.component').then((m) => m.InvoiceDetailComponent),
       },
       {
         path: 'purchase-orders',
         loadComponent: () =>
-          import('./features/purchase-orders/purchase-orders.component').then(
-            (m) => m.PurchaseOrdersComponent,
-          ),
+          import('./features/purchase-orders/purchase-orders.component').then((m) => m.PurchaseOrdersComponent),
       },
       {
         path: 'vendors',
-        loadComponent: () =>
-          import('./features/vendors/vendors.component').then((m) => m.VendorsComponent),
+        loadComponent: () => import('./features/vendors/vendors.component').then((m) => m.VendorsComponent),
       },
       {
         path: 'approvals',
         canActivate: [roleGuard(['ADMIN', 'MANAGER'])],
-        loadComponent: () =>
-          import('./features/approvals/approvals.component').then((m) => m.ApprovalsComponent),
+        loadComponent: () => import('./features/approvals/approvals.component').then((m) => m.ApprovalsComponent),
       },
       {
         path: 'assistant',
-        loadComponent: () =>
-          import('./features/assistant/assistant.component').then((m) => m.AssistantComponent),
+        loadComponent: () => import('./features/assistant/assistant.component').then((m) => m.AssistantComponent),
       },
       {
         path: 'notifications',
         loadComponent: () =>
-          import('./features/notifications/notifications.component').then(
-            (m) => m.NotificationsComponent,
-          ),
+          import('./features/notifications/notifications.component').then((m) => m.NotificationsComponent),
       },
       {
         path: 'organizations',
         loadComponent: () =>
-          import('./features/organizations/organizations.component').then(
-            (m) => m.OrganizationsComponent,
-          ),
+          import('./features/organizations/organizations.component').then((m) => m.OrganizationsComponent),
       },
       {
         path: 'users',
         canActivate: [roleGuard(['ADMIN'])],
+        loadComponent: () => import('./features/users/users.component').then((m) => m.UsersComponent),
+      },
+      {
+        path: 'platform',
         loadComponent: () =>
-          import('./features/users/users.component').then((m) => m.UsersComponent),
+          import('./features/platform/platform-overview.component').then((m) => m.PlatformOverviewComponent),
       },
     ],
   },

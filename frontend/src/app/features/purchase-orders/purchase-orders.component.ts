@@ -1,12 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  OnInit,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { extractApiErrorMessage } from '../../core/api/api-error.util';
@@ -54,12 +47,9 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
           role="status">
           <span>
             Order placed and PDF invoice
-            <strong class="font-mono">{{ gen.number }}</strong> generated in
-            <strong>NEEDS_REVIEW</strong> state.
+            <strong class="font-mono">{{ gen.number }}</strong> generated in <strong>NEEDS_REVIEW</strong> state.
           </span>
-          <a
-            [routerLink]="['/invoices', gen.id]"
-            class="iq-btn iq-btn-primary py-1 px-3 text-xs no-underline">
+          <a [routerLink]="['/invoices', gen.id]" class="iq-btn iq-btn-primary py-1 px-3 text-xs no-underline">
             Review Invoice
           </a>
         </div>
@@ -104,11 +94,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
             </div>
             <div>
               <label class="iq-label" for="po-code">Item Code</label>
-              <input
-                id="po-code"
-                type="text"
-                class="iq-input font-mono"
-                formControlName="itemCode" />
+              <input id="po-code" type="text" class="iq-input font-mono" formControlName="itemCode" />
             </div>
             <div>
               <label class="iq-label" for="po-qty">Quantity *</label>
@@ -122,12 +108,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
             </div>
             <div>
               <label class="iq-label" for="po-price">Unit Price *</label>
-              <input
-                id="po-price"
-                type="number"
-                step="0.01"
-                class="iq-input font-mono"
-                formControlName="unitPrice" />
+              <input id="po-price" type="number" step="0.01" class="iq-input font-mono" formControlName="unitPrice" />
               <app-field-error [control]="poForm.controls.unitPrice" label="Unit Price" />
             </div>
             <div class="col-span-full">
@@ -206,8 +187,7 @@ export class PurchaseOrdersComponent implements OnInit {
   loadOrders(): void {
     this.http.get<PageResponse<PurchaseOrder>>('/api/v1/purchase-orders').subscribe({
       next: (page) => this.orders.set(page.content),
-      error: (err) =>
-        this.errorMessage.set(extractApiErrorMessage(err, 'Failed to load purchase orders')),
+      error: (err) => this.errorMessage.set(extractApiErrorMessage(err, 'Failed to load purchase orders')),
     });
   }
 
@@ -248,8 +228,7 @@ export class PurchaseOrdersComponent implements OnInit {
           });
           this.loadOrders();
         },
-        error: (err) =>
-          this.errorMessage.set(extractApiErrorMessage(err, 'Failed to create purchase order')),
+        error: (err) => this.errorMessage.set(extractApiErrorMessage(err, 'Failed to create purchase order')),
       });
   }
 }

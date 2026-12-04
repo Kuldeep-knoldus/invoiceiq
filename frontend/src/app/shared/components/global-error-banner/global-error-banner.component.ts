@@ -15,9 +15,7 @@ import { GlobalErrorService } from '../../../core/errors/global-error.service';
             class="pointer-events-auto rounded-xl border border-error/30 bg-error-container text-on-error-container shadow-lg px-4 py-3 flex items-start justify-between gap-3"
             role="alert">
             <div class="flex items-start gap-2.5 min-w-0">
-              <span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5" aria-hidden="true"
-                >error</span
-              >
+              <span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5" aria-hidden="true">error</span>
               <div class="min-w-0">
                 <div class="font-semibold text-sm">{{ err.title }}</div>
                 <div class="text-xs mt-0.5 break-words">{{ err.message }}</div>
