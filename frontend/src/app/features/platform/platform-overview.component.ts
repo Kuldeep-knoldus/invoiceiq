@@ -383,74 +383,75 @@ interface FutureFeatureItem {
         }
       </section>
 
-    <!-- 07. Detailed Technology Integration Modal -->
-    @if (techModalOpen()) {
-      <app-modal
-        title="Technology Stack & Integration Details"
-        subtitle="Technical implementation, architectural responsibilities, and integration details."
-        maxWidthClass="max-w-6xl"
-        (closed)="closeTechModal()">
-        <!-- Modal Filters -->
-        <div class="flex items-center gap-1.5 flex-wrap">
-          @for (category of categories; track category) {
-            <button
-              type="button"
-              class="px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer border transition-colors"
-              [class.bg-primary]="selectedCategory() === category"
-              [class.text-on-primary]="selectedCategory() === category"
-              [class.border-primary]="selectedCategory() === category"
-              [class.bg-surface-lowest]="selectedCategory() !== category"
-              [class.text-on-surface-variant]="selectedCategory() !== category"
-              [class.border-outline-variant]="selectedCategory() !== category"
-              [attr.aria-pressed]="selectedCategory() === category"
-              (click)="selectedCategory.set(category)">
-              {{ category }}
-            </button>
-          }
-        </div>
-
-        <!-- Responsive Integration Table -->
-        <app-data-table>
-          <tr table-head>
-            <th>Technology / Component</th>
-            <th>Architecture Layer</th>
-            <th>Business Role</th>
-            <th>Technical Integration</th>
-          </tr>
-          <ng-container table-body>
-            @for (item of filteredTechStack(); track item.id) {
-              <tr>
-                <td class="align-top">
-                  <div class="text-xs font-semibold text-on-surface">
-                    {{ item.name }}
-                  </div>
-                  <div class="font-mono text-[10px] text-secondary font-medium mt-1">
-                    {{ item.badge }}
-                  </div>
-                </td>
-                <td class="align-top">
-                  <span
-                    class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant">
-                    {{ item.category }}
-                  </span>
-                </td>
-                <td class="align-top text-xs text-on-surface leading-relaxed">
-                  {{ item.role }}
-                </td>
-                <td class="align-top text-xs text-on-surface-variant leading-relaxed">
-                  {{ item.integration }}
-                </td>
-              </tr>
+      <!-- 07. Detailed Technology Integration Modal -->
+      @if (techModalOpen()) {
+        <app-modal
+          title="Technology Stack & Integration Details"
+          subtitle="Technical implementation, architectural responsibilities, and integration details."
+          maxWidthClass="max-w-6xl"
+          (closed)="closeTechModal()">
+          <!-- Modal Filters -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            @for (category of categories; track category) {
+              <button
+                type="button"
+                class="px-2.5 py-1 rounded-lg text-xs font-medium cursor-pointer border transition-colors"
+                [class.bg-primary]="selectedCategory() === category"
+                [class.text-on-primary]="selectedCategory() === category"
+                [class.border-primary]="selectedCategory() === category"
+                [class.bg-surface-lowest]="selectedCategory() !== category"
+                [class.text-on-surface-variant]="selectedCategory() !== category"
+                [class.border-outline-variant]="selectedCategory() !== category"
+                [attr.aria-pressed]="selectedCategory() === category"
+                (click)="selectedCategory.set(category)">
+                {{ category }}
+              </button>
             }
-          </ng-container>
-        </app-data-table>
+          </div>
 
-        <div class="text-[10px] text-on-surface-variant">
-          Displaying {{ filteredTechStack().length }} technology components. Version and implementation details should
-          be verified against the project build files and current source code.
-        </div>
-      </app-modal>
-    }
+          <!-- Responsive Integration Table -->
+          <app-data-table>
+            <tr table-head>
+              <th>Technology / Component</th>
+              <th>Architecture Layer</th>
+              <th>Business Role</th>
+              <th>Technical Integration</th>
+            </tr>
+            <ng-container table-body>
+              @for (item of filteredTechStack(); track item.id) {
+                <tr>
+                  <td class="align-top">
+                    <div class="text-xs font-semibold text-on-surface">
+                      {{ item.name }}
+                    </div>
+                    <div class="font-mono text-[10px] text-secondary font-medium mt-1">
+                      {{ item.badge }}
+                    </div>
+                  </td>
+                  <td class="align-top">
+                    <span
+                      class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant">
+                      {{ item.category }}
+                    </span>
+                  </td>
+                  <td class="align-top text-xs text-on-surface leading-relaxed">
+                    {{ item.role }}
+                  </td>
+                  <td class="align-top text-xs text-on-surface-variant leading-relaxed">
+                    {{ item.integration }}
+                  </td>
+                </tr>
+              }
+            </ng-container>
+          </app-data-table>
+
+          <div class="text-[10px] text-on-surface-variant">
+            Displaying {{ filteredTechStack().length }} technology components. Version and implementation details should
+            be verified against the project build files and current source code.
+          </div>
+        </app-modal>
+      }
+    </div>
   `,
 })
 export class PlatformOverviewComponent {
@@ -692,10 +693,19 @@ export class PlatformOverviewComponent {
       id: 'ai-assistant',
       name: 'AI Financial Assistant & Analytics',
       category: 'AI & Rules',
-      badge: 'Tenant-scoped · Read-only',
+      badge: 'Tenant-scoped · Fast-Path',
       role: 'Allows finance users to ask questions about invoices, spending, and payable operations using authorized application data.',
       integration:
-        'AiAssistantService exposes allowlisted, read-only tools backed by authorized application queries. Results remain organization-scoped, with deterministic fallback behavior. AnalyticsService provides database-derived dashboard metrics and reporting projections.',
+        'AiAssistantService exposes allowlisted, read-only tools backed by authorized application queries. Results remain organization-scoped, skip external Gemini calls when zero invoices match, and include deterministic fallback behavior.',
+    },
+    {
+      id: 'ai-cost-cache',
+      name: 'AI Cost Cache (Checksum & Retry)',
+      category: 'AI & Rules',
+      badge: 'SHA-256 · 0-Token Reuse',
+      role: 'Eliminates redundant Gemini API calls on retried jobs and duplicate document uploads.',
+      integration:
+        'ExtractionService reuses persisted extraction payloads for the same invoice on worker retries and matches existing SHA-256 document checksums within the same organization before invoking ModelGateway.',
     },
     {
       id: 'spring-security',

@@ -2,6 +2,7 @@ package com.nashtech.invoiceiq.document.application;
 
 import com.nashtech.invoiceiq.document.domain.DocumentValidationService;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -32,6 +33,8 @@ public interface DocumentFacade {
     );
 
     Optional<DocumentInfo> findByIdAndOrganizationId(UUID documentId, UUID organizationId);
+
+    List<UUID> findDocumentIdsByChecksum(UUID organizationId, String sha256Checksum);
 
     byte[] readObject(String objectKey);
 }

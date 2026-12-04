@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -80,6 +81,19 @@ public class DocumentService implements DocumentFacade {
     @Transactional(readOnly = true)
     public Optional<DocumentInfo> findByIdAndOrganizationId(UUID documentId, UUID organizationId) {
         return documentRepository.findByIdAndOrganizationId(documentId, organizationId).map(DocumentService::toInfo);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<UUID> findDocumentIdsByChecksum(UUID organizationId, String sha256Checksum) {
+        if (sha256Checksum == null || sha256Checksum.isBlank()) {
+            return List.of();
+        }
+        return documentRepository
+                .findAllByOrganizationIdAndSha256ChecksumOrderByCreatedAtDesc(organizationId, sha256Checksum)
+                .stream()
+                .map(DocumentEntity::getId)
+                .toList();
     }
 
     @Override

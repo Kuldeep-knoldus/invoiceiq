@@ -73,7 +73,8 @@ public class AiAssistantService {
                     .formatted(dashboard.fromDate(), dashboard.toDate(), dashboard.totalInvoiceCount(), breakdownText);
         }
 
-        String answer = "gemini".equalsIgnoreCase(aiProperties.provider())
+        String answer = dashboard.totalInvoiceCount() > 0
+                && "gemini".equalsIgnoreCase(aiProperties.provider())
                 && aiProperties.apiKey() != null
                 && !aiProperties.apiKey().isBlank()
                 ? tryGeminiAnswer(question, dashboard, summary)

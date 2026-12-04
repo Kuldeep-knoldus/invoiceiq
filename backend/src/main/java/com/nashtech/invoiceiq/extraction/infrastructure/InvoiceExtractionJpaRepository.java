@@ -10,4 +10,9 @@ public interface InvoiceExtractionJpaRepository extends JpaRepository<InvoiceExt
             UUID organizationId,
             UUID invoiceId
     );
+
+    Optional<InvoiceExtractionEntity> findFirstByOrganizationIdAndDocumentIdOrderByCreatedAtDesc(
+            UUID organizationId,
+            UUID documentId
+    );
 }

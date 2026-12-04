@@ -107,6 +107,15 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
         <input id="dash-from" type="date" class="iq-input w-auto" aria-label="From date" [(ngModel)]="fromDate" />
         <input id="dash-to" type="date" class="iq-input w-auto" aria-label="To date" [(ngModel)]="toDate" />
         <button type="button" class="iq-btn iq-btn-secondary py-1.5 px-3 text-xs" (click)="loadAll()">Apply</button>
+        <button
+          type="button"
+          class="iq-btn py-1.5 px-3 text-xs"
+          [class.iq-btn-primary]="showInactive()"
+          [class.iq-btn-secondary]="!showInactive()"
+          (click)="showInactive.set(!showInactive())"
+          title="Toggle Failed, Rejected, and Cancelled invoices">
+          {{ showInactive() ? 'Hiding: Off' : 'Show Closed / Failed' }}
+        </button>
         @if (hasFilters()) {
           <button type="button" class="iq-btn iq-btn-secondary py-1.5 px-3 text-xs" (click)="resetFilters()">
             Clear
@@ -123,7 +132,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
           (retry)="loadAll()" />
       } @else if (loading()) {
         <div class="iq-card text-sm text-on-surface-variant">Loading invoice register...</div>
-      } @else if (invoices().length === 0) {
+      } @else if (visibleInvoices().length === 0) {
         <app-empty-state
           title="No invoices found"
           message="Upload an invoice or place a purchase order to start processing."
@@ -139,10 +148,10 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
             <th></th>
           </tr>
           <ng-container table-body>
-            @for (inv of invoices(); track inv.id) {
+            @for (inv of visibleInvoices(); track inv.id) {
               <tr>
                 <td class="font-mono font-medium">
-                  {{ inv.invoiceNumber || 'Pending extraction' }}
+                  {{ inv.invoiceNumber || fallbackInvoiceNumbers().get(inv.id) }}
                 </td>
                 <td><app-status-badge [status]="inv.status" /></td>
                 <td class="text-xs">{{ inv.invoiceDate || '—' }}</td>
@@ -178,7 +187,27 @@ export class DashboardComponent implements OnInit, OnDestroy {
   fromDate = '';
   toDate = '';
 
+  readonly showInactive = signal(false);
+  private readonly hiddenDefaultStatuses = new Set<InvoiceStatus>(['FAILED', 'REJECTED', 'CANCELLED']);
+  readonly visibleInvoices = computed(() => {
+    const list = this.invoices();
+    if (this.showInactive() || this.statusFilter) {
+      return list;
+    }
+    return list.filter((inv) => !this.hiddenDefaultStatuses.has(inv.status));
+  });
+
   readonly hasFilters = computed(() => Boolean(this.statusFilter || this.invoiceNumberFilter.trim()));
+  readonly fallbackInvoiceNumbers = computed(() => {
+    const map = new Map<string, string>();
+    let seq = 1;
+    for (const inv of this.visibleInvoices()) {
+      if (!inv.invoiceNumber) {
+        map.set(inv.id, `INV-${String(seq++).padStart(3, '0')}`);
+      }
+    }
+    return map;
+  });
 
   readonly allStatuses: InvoiceStatus[] = [
     'UPLOADED',
