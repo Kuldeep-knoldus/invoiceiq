@@ -1,7 +1,7 @@
 package com.nashtech.invoiceiq.common.infrastructure;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.converter.RsaKeyConverters;
 import org.springframework.stereotype.Component;
 
@@ -12,10 +12,10 @@ import java.security.KeyPairGenerator;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
 
+@Slf4j
+@Getter
 @Component
 public final class JwtKeyProvider {
-
-    private static final Logger log = LoggerFactory.getLogger(JwtKeyProvider.class);
 
     private final RSAPublicKey publicKey;
     private final RSAPrivateKey privateKey;
@@ -40,18 +40,6 @@ public final class JwtKeyProvider {
             this.publicKey = (RSAPublicKey) generated.getPublic();
             this.privateKey = (RSAPrivateKey) generated.getPrivate();
         }
-    }
-
-    public RSAPublicKey getPublicKey() {
-        return publicKey;
-    }
-
-    public RSAPrivateKey getPrivateKey() {
-        return privateKey;
-    }
-
-    public String getKeyId() {
-        return keyId;
     }
 
     private static KeyPair generateEphemeralRsaKeyPair() {

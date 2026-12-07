@@ -32,6 +32,7 @@ import com.nashtech.invoiceiq.processing.application.ProcessingJobInfo;
 import com.nashtech.invoiceiq.processing.domain.JobType;
 import com.nashtech.invoiceiq.vendor.application.VendorFacade;
 import com.nashtech.invoiceiq.vendor.application.VendorInfo;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -54,6 +55,7 @@ import java.util.Set;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class InvoiceService implements InvoiceFacade {
 
     private static final int MAX_PAGE_SIZE = 100;
@@ -69,32 +71,6 @@ public class InvoiceService implements InvoiceFacade {
     private final ProcessingJobFacade processingJobFacade;
     private final AuditFacade auditFacade;
     private final TransactionTemplate transactionTemplate;
-
-    public InvoiceService(
-            InvoiceJpaRepository invoiceRepository,
-            InvoiceLineItemJpaRepository lineItemRepository,
-            InvoiceTaxJpaRepository taxRepository,
-            InvoiceFieldCorrectionJpaRepository correctionRepository,
-            InvoiceQueryRepository invoiceQueryRepository,
-            DocumentFacade documentFacade,
-            VendorFacade vendorFacade,
-            OrganizationFacade organizationFacade,
-            ProcessingJobFacade processingJobFacade,
-            AuditFacade auditFacade,
-            TransactionTemplate transactionTemplate
-    ) {
-        this.invoiceRepository = invoiceRepository;
-        this.lineItemRepository = lineItemRepository;
-        this.taxRepository = taxRepository;
-        this.correctionRepository = correctionRepository;
-        this.invoiceQueryRepository = invoiceQueryRepository;
-        this.documentFacade = documentFacade;
-        this.vendorFacade = vendorFacade;
-        this.organizationFacade = organizationFacade;
-        this.processingJobFacade = processingJobFacade;
-        this.auditFacade = auditFacade;
-        this.transactionTemplate = transactionTemplate;
-    }
 
     @Override
     @Transactional(readOnly = true)

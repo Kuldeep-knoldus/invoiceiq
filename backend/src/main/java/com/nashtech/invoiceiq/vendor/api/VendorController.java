@@ -5,6 +5,7 @@ import com.nashtech.invoiceiq.vendor.application.CreateVendorCommand;
 import com.nashtech.invoiceiq.vendor.application.VendorInfo;
 import com.nashtech.invoiceiq.vendor.application.VendorService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
@@ -21,13 +22,10 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/vendors")
+@RequiredArgsConstructor
 public class VendorController {
 
     private final VendorService vendorService;
-
-    public VendorController(VendorService vendorService) {
-        this.vendorService = vendorService;
-    }
 
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")

@@ -2,6 +2,7 @@ package com.nashtech.invoiceiq.approval.api;
 
 import com.nashtech.invoiceiq.approval.application.ApprovalService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -17,13 +18,10 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1")
+@RequiredArgsConstructor
 public class ApprovalController {
 
     private final ApprovalService approvalService;
-
-    public ApprovalController(ApprovalService approvalService) {
-        this.approvalService = approvalService;
-    }
 
     @PostMapping("/invoices/{invoiceId}/submit-for-approval")
     @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER', 'USER')")

@@ -7,6 +7,7 @@ import com.nashtech.invoiceiq.invoice.application.InvoiceService;
 import com.nashtech.invoiceiq.invoice.application.InvoiceSummaryView;
 import com.nashtech.invoiceiq.invoice.application.InvoiceUploadResult;
 import com.nashtech.invoiceiq.invoice.domain.InvoiceStatus;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -32,13 +33,10 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/invoices")
+@RequiredArgsConstructor
 public class InvoiceController {
 
     private final InvoiceService invoiceService;
-
-    public InvoiceController(InvoiceService invoiceService) {
-        this.invoiceService = invoiceService;
-    }
 
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")

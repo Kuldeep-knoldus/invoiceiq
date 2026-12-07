@@ -7,10 +7,17 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 import java.util.UUID;
 
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
 @Entity
 @Table(name = "validation_run")
 public class ValidationRunEntity {
@@ -36,25 +43,4 @@ public class ValidationRunEntity {
 
     @Column(name = "completed_at", nullable = false)
     private Instant completedAt;
-
-    protected ValidationRunEntity() {
-    }
-
-    public ValidationRunEntity(
-            UUID id,
-            UUID organizationId,
-            UUID invoiceId,
-            String ruleSetVersion,
-            ValidationRunStatus runStatus,
-            Instant startedAt,
-            Instant completedAt
-    ) {
-        this.id = id;
-        this.organizationId = organizationId;
-        this.invoiceId = invoiceId;
-        this.ruleSetVersion = ruleSetVersion;
-        this.runStatus = runStatus;
-        this.startedAt = startedAt;
-        this.completedAt = completedAt;
-    }
 }

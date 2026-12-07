@@ -1,6 +1,7 @@
 package com.nashtech.invoiceiq.analytics.api;
 
 import com.nashtech.invoiceiq.analytics.application.AnalyticsService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -11,13 +12,10 @@ import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/api/v1/analytics")
+@RequiredArgsConstructor
 public class AnalyticsController {
 
     private final AnalyticsService analyticsService;
-
-    public AnalyticsController(AnalyticsService analyticsService) {
-        this.analyticsService = analyticsService;
-    }
 
     @GetMapping("/dashboard")
     public AnalyticsService.DashboardSummaryView getDashboard(

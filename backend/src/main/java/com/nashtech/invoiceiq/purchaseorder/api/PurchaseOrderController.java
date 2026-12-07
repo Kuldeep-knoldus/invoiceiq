@@ -6,6 +6,7 @@ import com.nashtech.invoiceiq.orchestration.application.PurchaseOrderInvoiceOrch
 import com.nashtech.invoiceiq.purchaseorder.application.PurchaseOrderFacade;
 import com.nashtech.invoiceiq.purchaseorder.application.PurchaseOrderService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
@@ -22,18 +23,11 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/purchase-orders")
+@RequiredArgsConstructor
 public class PurchaseOrderController {
 
     private final PurchaseOrderService purchaseOrderService;
     private final PurchaseOrderInvoiceOrchestrator purchaseOrderInvoiceOrchestrator;
-
-    public PurchaseOrderController(
-            PurchaseOrderService purchaseOrderService,
-            PurchaseOrderInvoiceOrchestrator purchaseOrderInvoiceOrchestrator
-    ) {
-        this.purchaseOrderService = purchaseOrderService;
-        this.purchaseOrderInvoiceOrchestrator = purchaseOrderInvoiceOrchestrator;
-    }
 
     @PostMapping
     @PreAuthorize("hasAnyRole('ADMIN', 'USER')")

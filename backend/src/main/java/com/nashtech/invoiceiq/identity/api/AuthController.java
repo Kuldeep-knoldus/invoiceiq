@@ -5,6 +5,7 @@ import com.nashtech.invoiceiq.identity.application.AuthSessionResult;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,15 +19,11 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/auth")
+@RequiredArgsConstructor
 public class AuthController {
 
     private final AuthService authService;
     private final RefreshCookieHelper cookieHelper;
-
-    public AuthController(AuthService authService, RefreshCookieHelper cookieHelper) {
-        this.authService = authService;
-        this.cookieHelper = cookieHelper;
-    }
 
     @PostMapping("/register")
     public ResponseEntity<AuthResponse> register(

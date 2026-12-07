@@ -3,6 +3,7 @@ package com.nashtech.invoiceiq.identity.infrastructure;
 import com.nashtech.invoiceiq.common.domain.Role;
 import com.nashtech.invoiceiq.common.infrastructure.JwtProperties;
 import com.nashtech.invoiceiq.identity.application.TokenService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -15,15 +16,11 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
+@RequiredArgsConstructor
 public class JwtTokenService implements TokenService {
 
     private final JwtEncoder jwtEncoder;
     private final JwtProperties jwtProperties;
-
-    public JwtTokenService(JwtEncoder jwtEncoder, JwtProperties jwtProperties) {
-        this.jwtEncoder = jwtEncoder;
-        this.jwtProperties = jwtProperties;
-    }
 
     @Override
     public IssuedAccessToken issueAccessToken(UUID userId, UUID organizationId, String email, Role role) {

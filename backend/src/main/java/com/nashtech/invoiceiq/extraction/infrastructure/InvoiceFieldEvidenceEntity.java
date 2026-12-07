@@ -4,10 +4,17 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 import java.util.UUID;
 
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
 @Entity
 @Table(name = "invoice_field_evidence")
 public class InvoiceFieldEvidenceEntity {
@@ -35,26 +42,4 @@ public class InvoiceFieldEvidenceEntity {
 
     @Column(name = "confidence_source", length = 64)
     private String confidenceSource;
-
-    protected InvoiceFieldEvidenceEntity() {
-    }
-
-    public InvoiceFieldEvidenceEntity(
-            UUID id,
-            UUID organizationId,
-            UUID invoiceExtractionId,
-            String fieldPath,
-            Integer pageNumber,
-            String evidenceText,
-            BigDecimal confidenceValue,
-            String confidenceSource) {
-        this.id = id;
-        this.organizationId = organizationId;
-        this.invoiceExtractionId = invoiceExtractionId;
-        this.fieldPath = fieldPath;
-        this.pageNumber = pageNumber;
-        this.evidenceText = evidenceText;
-        this.confidenceValue = confidenceValue;
-        this.confidenceSource = confidenceSource;
-    }
 }

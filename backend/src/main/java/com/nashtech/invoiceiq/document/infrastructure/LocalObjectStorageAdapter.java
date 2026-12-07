@@ -1,8 +1,7 @@
 package com.nashtech.invoiceiq.document.infrastructure;
 
 import com.nashtech.invoiceiq.document.application.ObjectStoragePort;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -10,10 +9,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
 
+@Slf4j
 @Component
 public class LocalObjectStorageAdapter implements ObjectStoragePort {
 
-    private static final Logger log = LoggerFactory.getLogger(LocalObjectStorageAdapter.class);
     private static final String PROVIDER = "LOCAL_FS";
 
     private final Path rootPath;

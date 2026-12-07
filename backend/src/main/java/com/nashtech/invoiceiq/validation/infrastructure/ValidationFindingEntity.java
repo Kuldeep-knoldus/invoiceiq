@@ -8,12 +8,19 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.util.Map;
 import java.util.UUID;
 
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor
 @Entity
 @Table(name = "validation_finding")
 public class ValidationFindingEntity {
@@ -48,29 +55,4 @@ public class ValidationFindingEntity {
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "actual_value_json", columnDefinition = "jsonb")
     private Map<String, Object> actualValueJson;
-
-    protected ValidationFindingEntity() {
-    }
-
-    public ValidationFindingEntity(
-            UUID id,
-            UUID organizationId,
-            UUID validationRunId,
-            String ruleCode,
-            ValidationSeverity severity,
-            FindingStatus findingStatus,
-            String message,
-            Map<String, Object> expectedValueJson,
-            Map<String, Object> actualValueJson
-    ) {
-        this.id = id;
-        this.organizationId = organizationId;
-        this.validationRunId = validationRunId;
-        this.ruleCode = ruleCode;
-        this.severity = severity;
-        this.findingStatus = findingStatus;
-        this.message = message;
-        this.expectedValueJson = expectedValueJson;
-        this.actualValueJson = actualValueJson;
-    }
 }

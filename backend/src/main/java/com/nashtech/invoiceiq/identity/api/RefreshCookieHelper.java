@@ -5,6 +5,7 @@ import com.nashtech.invoiceiq.identity.infrastructure.CookieProperties;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Component;
@@ -14,17 +15,13 @@ import java.util.Arrays;
 import java.util.Optional;
 
 @Component
+@RequiredArgsConstructor
 public class RefreshCookieHelper {
 
     private static final String COOKIE_PATH = "/api/v1/auth";
 
     private final CookieProperties cookieProperties;
     private final JwtProperties jwtProperties;
-
-    public RefreshCookieHelper(CookieProperties cookieProperties, JwtProperties jwtProperties) {
-        this.cookieProperties = cookieProperties;
-        this.jwtProperties = jwtProperties;
-    }
 
     public void writeRefreshCookie(HttpServletResponse response, String rawRefreshToken) {
         response.addHeader(HttpHeaders.SET_COOKIE, buildCookie(rawRefreshToken, jwtProperties.refreshTokenTtl()).toString());
