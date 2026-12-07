@@ -1,6 +1,8 @@
 package com.nashtech.invoiceiq.common.application;
 
 import com.nashtech.invoiceiq.common.domain.AuthenticatedPrincipal;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -12,12 +14,10 @@ import java.util.function.Supplier;
  * Resolves the trusted tenant and user context from the server-side security context
  * or an explicit scoped override (for background workers and integration tests).
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TenantContext {
 
     private static final ThreadLocal<UUID> OVERRIDE_ORGANIZATION_ID = new ThreadLocal<>();
-
-    private TenantContext() {
-    }
 
     public static Optional<AuthenticatedPrincipal> currentPrincipal() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

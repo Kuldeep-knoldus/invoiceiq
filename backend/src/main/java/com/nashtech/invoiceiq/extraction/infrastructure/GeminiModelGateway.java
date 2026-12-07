@@ -1,13 +1,12 @@
 package com.nashtech.invoiceiq.extraction.infrastructure;
 
 import com.nashtech.invoiceiq.common.infrastructure.AiProperties;
+import com.nashtech.invoiceiq.common.infrastructure.GeminiClient;
 import com.nashtech.invoiceiq.common.infrastructure.PromptLoader;
 import com.nashtech.invoiceiq.extraction.application.ModelGateway;
 import com.nashtech.invoiceiq.extraction.domain.ExtractedInvoicePayload;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.http.MediaType;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
@@ -46,13 +45,7 @@ public class GeminiModelGateway implements ModelGateway {
         this.objectMapper = objectMapper.rebuild()
                 .disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
                 .build();
-        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(Duration.ofSeconds(5));
-        requestFactory.setReadTimeout(Duration.ofSeconds(aiProperties.timeoutSeconds()));
-        this.restClient = RestClient.builder()
-                .baseUrl(aiProperties.baseUrl())
-                .requestFactory(requestFactory)
-                .build();
+        this.restClient = GeminiClient.buildRestClient(aiProperties, Duration.ofSeconds(5));
     }
 
     @Override
@@ -82,26 +75,18 @@ public class GeminiModelGateway implements ModelGateway {
         }
     }
 
-    @SuppressWarnings("unchecked")
-    private Map<String, Object> postWithRetry(Map<String, Object> body) throws InterruptedException {
+    private Map<String, Object> postWithRetry(Map<String, Object> body) {
         try {
-            return restClient.post()
-                    .uri("/v1beta/models/{model}:generateContent", aiProperties.model())
-                    .header("x-goog-api-key", aiProperties.apiKey())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(body)
-                    .retrieve()
-                    .body(Map.class);
+            return GeminiClient.postGenerateContent(restClient, aiProperties, body);
         } catch (HttpServerErrorException.ServiceUnavailable | HttpClientErrorException.TooManyRequests transientEx) {
             log.info("Gemini returned transient {} — retrying once after 1500ms", transientEx.getStatusCode());
-            Thread.sleep(1500);
-            return restClient.post()
-                    .uri("/v1beta/models/{model}:generateContent", aiProperties.model())
-                    .header("x-goog-api-key", aiProperties.apiKey())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(body)
-                    .retrieve()
-                    .body(Map.class);
+            try {
+                Thread.sleep(1500);
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+                throw new IllegalStateException("Gemini retry interrupted", ie);
+            }
+            return GeminiClient.postGenerateContent(restClient, aiProperties, body);
         }
     }
 
@@ -136,20 +121,13 @@ public class GeminiModelGateway implements ModelGateway {
     }
 
     ModelExtractionResponse parseResponse(Map<String, Object> response) throws Exception {
-        if (response == null || !(response.get("candidates") instanceof List<?> candidates) || candidates.isEmpty()) {
-            return uncertainFallback("GEMINI_EMPTY_RESPONSE");
-        }
-        if (!(candidates.getFirst() instanceof Map<?, ?> firstCandidate)
-                || !(firstCandidate.get("content") instanceof Map<?, ?> contentMap)
-                || !(contentMap.get("parts") instanceof List<?> parts)
-                || parts.isEmpty()
-                || !(parts.getFirst() instanceof Map<?, ?> firstPart)
-                || firstPart.get("text") == null) {
+        String rawJson = GeminiClient.extractFirstText(response).orElse(null);
+        if (rawJson == null) {
             return uncertainFallback("GEMINI_EMPTY_RESPONSE");
         }
 
         ExtractedInvoicePayload rawPayload = objectMapper.readValue(
-                firstPart.get("text").toString(),
+                rawJson,
                 ExtractedInvoicePayload.class
         );
         ExtractedInvoicePayload payload = normalizeLineNumbers(rawPayload);

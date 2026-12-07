@@ -467,10 +467,10 @@ public class InvoiceService implements InvoiceFacade {
 
         if (idempotencyKeyHeader != null && !idempotencyKeyHeader.isBlank()) {
             String trimmedKey = idempotencyKeyHeader.trim();
-            Optional<ProcessingJobInfo> existingJob = processingJobFacade
-                    .findByOrganizationIdAndIdempotencyKey(organizationId, trimmedKey);
-            if (existingJob.isPresent()) {
-                ProcessingJobInfo job = existingJob.get();
+            ProcessingJobInfo job = processingJobFacade
+                    .findByOrganizationIdAndIdempotencyKey(organizationId, trimmedKey)
+                    .orElse(null);
+            if (job != null) {
                 InvoiceEntity existingInvoice = invoiceRepository
                         .findByIdAndOrganizationId(job.invoiceId(), organizationId)
                         .orElseThrow(() -> new ResourceNotFoundException("Invoice not found"));

@@ -4,12 +4,10 @@ import com.nashtech.invoiceiq.analytics.application.AnalyticsService;
 import com.nashtech.invoiceiq.common.application.TenantContext;
 import com.nashtech.invoiceiq.common.domain.AuthenticatedPrincipal;
 import com.nashtech.invoiceiq.common.infrastructure.AiProperties;
+import com.nashtech.invoiceiq.common.infrastructure.GeminiClient;
 import com.nashtech.invoiceiq.common.infrastructure.PromptLoader;
 import com.nashtech.invoiceiq.invoice.application.InvoiceFacade;
 import lombok.extern.slf4j.Slf4j;
-import org.jspecify.annotations.NonNull;
-import org.springframework.http.MediaType;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
@@ -46,13 +44,7 @@ public class AiAssistantService {
         this.analyticsService = analyticsService;
         this.aiProperties = aiProperties;
         this.objectMapper = objectMapper;
-        SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        requestFactory.setConnectTimeout(Duration.ofSeconds(3));
-        requestFactory.setReadTimeout(Duration.ofSeconds(aiProperties.timeoutSeconds()));
-        this.restClient = RestClient.builder()
-                .baseUrl(aiProperties.baseUrl())
-                .requestFactory(requestFactory)
-                .build();
+        this.restClient = GeminiClient.buildRestClient(aiProperties, Duration.ofSeconds(3));
     }
 
     @Transactional(readOnly = true)
@@ -99,50 +91,27 @@ public class AiAssistantService {
         try {
             log.info("Calling Gemini Financial Q&A [model={}]", aiProperties.model());
             String contextJson = objectMapper.writeValueAsString(dashboard);
-            Map<String, Object> body = getStringObjectMap(question, contextJson);
-
-            @SuppressWarnings("unchecked")
-            Map<String, Object> response = restClient.post()
-                    .uri("/v1beta/models/{model}:generateContent", aiProperties.model())
-                    .header("x-goog-api-key", aiProperties.apiKey())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(body)
-                    .retrieve()
-                    .body(Map.class);
-
-            if (response != null
-                    && response.get("candidates") instanceof List<?> candidates
-                    && !candidates.isEmpty()
-                    && candidates.getFirst() instanceof Map<?, ?> firstCandidate
-                    && firstCandidate.get("content") instanceof Map<?, ?> contentMap
-                    && contentMap.get("parts") instanceof List<?> parts
-                    && !parts.isEmpty()
-                    && parts.getFirst() instanceof Map<?, ?> firstPart
-                    && firstPart.get("text") != null) {
-                String text = firstPart.get("text").toString().trim();
-                if (!text.isBlank()) {
-                    return text;
-                }
-            }
+            Map<String, Object> body = buildAssistantRequestBody(question, contextJson);
+            Map<String, Object> response = GeminiClient.postGenerateContent(restClient, aiProperties, body);
+            return GeminiClient.extractFirstText(response).orElse(deterministicFallback);
         } catch (Exception ex) {
             log.debug("Gemini assistant fallback to deterministic summary: {}", ex.getMessage());
         }
         return deterministicFallback;
     }
 
-    private @NonNull Map<String, Object> getStringObjectMap(String question, String contextJson) {
+    private Map<String, Object> buildAssistantRequestBody(String question, String contextJson) {
         String prompt = ASSISTANT_PROMPT_TEMPLATE
                 .replace("{{DATA}}", contextJson)
                 .replace("{{QUESTION}}", question);
 
-        Map<String, Object> body = Map.of(
+        return Map.of(
                 "contents", List.of(Map.of("parts", List.of(Map.of("text", prompt)))),
                 "generationConfig", Map.of(
                         "temperature", aiProperties.temperature(),
                         "maxOutputTokens", aiProperties.maxTokens()
                 )
         );
-        return body;
     }
 
     public record AssistantResponse(

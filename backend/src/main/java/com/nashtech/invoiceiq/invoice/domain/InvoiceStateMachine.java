@@ -1,5 +1,8 @@
 package com.nashtech.invoiceiq.invoice.domain;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Map;
@@ -8,6 +11,7 @@ import java.util.Set;
 /**
  * Deterministic invoice lifecycle state machine per PRD §8.
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class InvoiceStateMachine {
 
     private static final Map<InvoiceStatus, Set<InvoiceStatus>> ALLOWED_TRANSITIONS = new EnumMap<>(InvoiceStatus.class);
@@ -27,9 +31,6 @@ public final class InvoiceStateMachine {
         ALLOWED_TRANSITIONS.put(InvoiceStatus.APPROVED, EnumSet.noneOf(InvoiceStatus.class));
         ALLOWED_TRANSITIONS.put(InvoiceStatus.REJECTED, EnumSet.noneOf(InvoiceStatus.class));
         ALLOWED_TRANSITIONS.put(InvoiceStatus.CANCELLED, EnumSet.noneOf(InvoiceStatus.class));
-    }
-
-    private InvoiceStateMachine() {
     }
 
     public static boolean canTransition(InvoiceStatus from, InvoiceStatus to) {

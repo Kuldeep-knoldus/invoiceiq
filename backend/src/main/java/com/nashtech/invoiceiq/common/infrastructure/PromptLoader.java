@@ -1,5 +1,7 @@
 package com.nashtech.invoiceiq.common.infrastructure;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 import org.springframework.core.io.ClassPathResource;
 
 import java.io.IOException;
@@ -9,10 +11,8 @@ import java.nio.charset.StandardCharsets;
 /**
  * Loads versioned UTF-8 prompt templates from classpath resources.
  */
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PromptLoader {
-
-    private PromptLoader() {
-    }
 
     public static String load(String resourcePath) {
         ClassPathResource resource = new ClassPathResource(resourcePath);

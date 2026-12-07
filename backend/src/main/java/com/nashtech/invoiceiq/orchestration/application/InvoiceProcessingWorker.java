@@ -47,16 +47,15 @@ public class InvoiceProcessingWorker {
     private final NotificationService notificationService;
 
     public boolean processNextAvailableJob(String workerId) {
-        Optional<ProcessingJobInfo> claimed = processingJobFacade.claimNextJob(workerId, DEFAULT_LEASE);
-        if (claimed.isEmpty()) {
-            return false;
-        }
-        ProcessingJobInfo job = claimed.get();
-        TenantContext.runWithOrganization(job.organizationId(), () -> {
-            executeJob(job);
-            return null;
-        });
-        return true;
+        return processingJobFacade.claimNextJob(workerId, DEFAULT_LEASE)
+                .map(job -> {
+                    TenantContext.runWithOrganization(job.organizationId(), () -> {
+                        executeJob(job);
+                        return null;
+                    });
+                    return true;
+                })
+                .orElse(false);
     }
 
     private void executeJob(ProcessingJobInfo job) {

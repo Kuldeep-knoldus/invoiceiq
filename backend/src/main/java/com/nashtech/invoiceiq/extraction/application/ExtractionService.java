@@ -43,15 +43,12 @@ public class ExtractionService implements ExtractionFacade {
 
     @Override
     public ExtractionResult extractAndPersist(ExtractInvoiceCommand command) {
-        Optional<ExtractionResult> reusedForInvoice = reuseExistingInvoiceExtraction(command);
-        if (reusedForInvoice.isPresent()) {
-            return reusedForInvoice.get();
-        }
+        return reuseExistingInvoiceExtraction(command)
+                .or(() -> reuseExtractionByChecksum(command))
+                .orElseGet(() -> extractAndPersistFresh(command));
+    }
 
-        Optional<ExtractionResult> reusedByChecksum = reuseExtractionByChecksum(command);
-        if (reusedByChecksum.isPresent()) {
-            return reusedByChecksum.get();
-        }
+    private ExtractionResult extractAndPersistFresh(ExtractInvoiceCommand command) {
 
         Instant startedAt = Instant.now();
         byte[] documentBytes = documentFacade.readObject(command.objectKey());
@@ -163,23 +160,24 @@ public class ExtractionService implements ExtractionFacade {
     }
 
     private Optional<ExtractionResult> reuseExtractionByChecksum(ExtractInvoiceCommand command) {
-        Optional<DocumentInfo> docOpt = documentFacade.findByIdAndOrganizationId(
-                command.documentId(), command.organizationId());
-        if (docOpt.isEmpty() || docOpt.get().sha256Checksum() == null || docOpt.get().sha256Checksum().isBlank()) {
+        DocumentInfo doc = documentFacade.findByIdAndOrganizationId(
+                command.documentId(), command.organizationId()).orElse(null);
+        if (doc == null || doc.sha256Checksum() == null || doc.sha256Checksum().isBlank()) {
             return Optional.empty();
         }
 
         List<UUID> matchingDocIds = documentFacade.findDocumentIdsByChecksum(
-                command.organizationId(), docOpt.get().sha256Checksum());
+                command.organizationId(), doc.sha256Checksum());
         for (UUID docId : matchingDocIds) {
             if (docId.equals(command.documentId())) {
                 continue;
             }
-            Optional<InvoiceExtractionEntity> cachedOpt = extractionRepository
+            Optional<ExtractionResult> reused = extractionRepository
                     .findFirstByOrganizationIdAndDocumentIdOrderByCreatedAtDesc(command.organizationId(), docId)
-                    .filter(existing -> existing.getResultJson() != null && !existing.getResultJson().isEmpty());
-            if (cachedOpt.isPresent()) {
-                return Optional.ofNullable(persistReusedExtraction(command, cachedOpt.get()));
+                    .filter(existing -> existing.getResultJson() != null && !existing.getResultJson().isEmpty())
+                    .map(cached -> persistReusedExtraction(command, cached));
+            if (reused.isPresent()) {
+                return reused;
             }
         }
         return Optional.empty();

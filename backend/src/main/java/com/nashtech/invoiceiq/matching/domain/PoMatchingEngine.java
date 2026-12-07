@@ -67,8 +67,8 @@ public final class PoMatchingEngine {
         boolean anyUnmatched = false;
 
         for (InvoiceLineInput invLine : invoiceLines) {
-            Optional<PoLineInput> candidate = findMatchingPoLine(invLine, poLines, usedPoLineIds);
-            if (candidate.isEmpty()) {
+            PoLineInput poLine = findMatchingPoLine(invLine, poLines, usedPoLineIds).orElse(null);
+            if (poLine == null) {
                 anyUnmatched = true;
                 BigDecimal lineAmt = invLine.lineTotal() != null ? invLine.lineTotal() : BigDecimal.ZERO;
                 unmatchedAmount = unmatchedAmount.add(lineAmt);
@@ -79,7 +79,6 @@ public final class PoMatchingEngine {
                 continue;
             }
 
-            PoLineInput poLine = candidate.get();
             usedPoLineIds.add(poLine.id());
 
             BigDecimal maxAllowedQty = poLine.orderedQuantity()

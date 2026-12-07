@@ -60,7 +60,7 @@ public class LocalObjectStorageAdapter implements ObjectStoragePort {
         try {
             Path target = resolveSafePath(objectKey);
             Files.deleteIfExists(target);
-        } catch (Exception ex) {
+        } catch (IOException | IllegalArgumentException ex) {
             log.warn("Failed to clean up stored object {}", objectKey, ex);
         }
     }
