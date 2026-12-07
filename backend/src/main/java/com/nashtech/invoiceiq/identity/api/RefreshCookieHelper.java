@@ -9,6 +9,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.Optional;
 
@@ -26,25 +27,21 @@ public class RefreshCookieHelper {
     }
 
     public void writeRefreshCookie(HttpServletResponse response, String rawRefreshToken) {
-        ResponseCookie cookie = ResponseCookie.from(cookieProperties.refreshTokenName(), rawRefreshToken)
-                .httpOnly(true)
-                .secure(cookieProperties.secure())
-                .sameSite(cookieProperties.sameSite())
-                .path(COOKIE_PATH)
-                .maxAge(jwtProperties.refreshTokenTtl())
-                .build();
-        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        response.addHeader(HttpHeaders.SET_COOKIE, buildCookie(rawRefreshToken, jwtProperties.refreshTokenTtl()).toString());
     }
 
     public void clearRefreshCookie(HttpServletResponse response) {
-        ResponseCookie cookie = ResponseCookie.from(cookieProperties.refreshTokenName(), "")
+        response.addHeader(HttpHeaders.SET_COOKIE, buildCookie("", Duration.ZERO).toString());
+    }
+
+    private ResponseCookie buildCookie(String value, Duration maxAge) {
+        return ResponseCookie.from(cookieProperties.refreshTokenName(), value)
                 .httpOnly(true)
                 .secure(cookieProperties.secure())
                 .sameSite(cookieProperties.sameSite())
                 .path(COOKIE_PATH)
-                .maxAge(0)
+                .maxAge(maxAge)
                 .build();
-        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
     }
 
     public Optional<String> readRefreshCookie(HttpServletRequest request) {

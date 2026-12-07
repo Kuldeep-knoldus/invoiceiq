@@ -41,7 +41,7 @@ invoiceiq:
     provider: ${AI_PROVIDER:gemini}
     base-url: ${AI_BASE_URL:https://generativelanguage.googleapis.com}
     api-key: ${GEMINI_API_KEY:}
-    model: ${AI_MODEL:gemini-2.5-flash}
+    model: ${AI_MODEL:gemini-3.1-flash-lite}
     temperature: ${AI_TEMPERATURE:0.0}
     timeout-seconds: ${AI_TIMEOUT_SECONDS:45}
     max-tokens: ${AI_MAX_TOKENS:2048}
@@ -52,7 +52,7 @@ invoiceiq:
       audience: ${JWT_AUDIENCE:invoiceiq-api}
       key-id: ${JWT_KEY_ID:invoiceiq-dev-1}
       access-token-ttl: ${JWT_ACCESS_TTL:15m}
-      refresh-token-ttl: ${JWT_REFRESH_TTL:7d}
+      refresh-token-ttl: ${JWT_REFRESH_TTL:30m}
       require-configured-keys: ${JWT_REQUIRE_CONFIGURED_KEYS:false}
       public-key-pem: ${JWT_PUBLIC_KEY_PEM:}
       private-key-pem: ${JWT_PRIVATE_KEY_PEM:}

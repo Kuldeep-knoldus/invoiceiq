@@ -2,16 +2,15 @@ package com.nashtech.invoiceiq.common.infrastructure;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.converter.RsaKeyConverters;
 import org.springframework.stereotype.Component;
 
-import java.security.KeyFactory;
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.interfaces.RSAPrivateKey;
 import java.security.interfaces.RSAPublicKey;
-import java.security.spec.PKCS8EncodedKeySpec;
-import java.security.spec.X509EncodedKeySpec;
-import java.util.Base64;
 
 @Component
 public final class JwtKeyProvider {
@@ -28,8 +27,8 @@ public final class JwtKeyProvider {
         boolean hasPrivate = properties.privateKeyPem() != null && !properties.privateKeyPem().isBlank();
 
         if (hasPublic && hasPrivate) {
-            this.publicKey = parsePublicKey(properties.publicKeyPem());
-            this.privateKey = parsePrivateKey(properties.privateKeyPem());
+            this.publicKey = RsaKeyConverters.x509().convert(toUtf8Stream(properties.publicKeyPem()));
+            this.privateKey = RsaKeyConverters.pkcs8().convert(toUtf8Stream(properties.privateKeyPem()));
         } else {
             if (properties.requireConfiguredKeys()) {
                 throw new IllegalStateException(
@@ -65,29 +64,7 @@ public final class JwtKeyProvider {
         }
     }
 
-    private static RSAPublicKey parsePublicKey(String pem) {
-        try {
-            byte[] decoded = decodePem(pem, "PUBLIC KEY");
-            return (RSAPublicKey) KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(decoded));
-        } catch (Exception ex) {
-            throw new IllegalStateException("Failed to parse RSA public key PEM", ex);
-        }
-    }
-
-    private static RSAPrivateKey parsePrivateKey(String pem) {
-        try {
-            byte[] decoded = decodePem(pem, "PRIVATE KEY");
-            return (RSAPrivateKey) KeyFactory.getInstance("RSA").generatePrivate(new PKCS8EncodedKeySpec(decoded));
-        } catch (Exception ex) {
-            throw new IllegalStateException("Failed to parse RSA private key PEM", ex);
-        }
-    }
-
-    private static byte[] decodePem(String pem, String type) {
-        String normalized = pem
-                .replace("-----BEGIN " + type + "-----", "")
-                .replace("-----END " + type + "-----", "")
-                .replaceAll("\\s+", "");
-        return Base64.getDecoder().decode(normalized);
+    private static ByteArrayInputStream toUtf8Stream(String pem) {
+        return new ByteArrayInputStream(pem.getBytes(StandardCharsets.UTF_8));
     }
 }

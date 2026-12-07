@@ -10,7 +10,7 @@
 
 | Module | Public Contract / Facade | Core Entities / Repositories | Test Coverage | Status | Notes |
 |---|---|---|---|---|---|
-| `identity` | `OrganizationMembershipEntity`, `UserAccountEntity`, `RefreshTokenEntity` | `OrganizationMembershipJpaRepository`, `UserAccountJpaRepository`, `RefreshTokenJpaRepository` | Integration test in `AuthAndTenantIsolationIntegrationTests` | ✅ Completed | JWT asymmetric tokens (15m), refresh token rotation, replay detection, tenant switching |
+| `identity` | `OrganizationMembershipEntity`, `UserAccountEntity`, `RefreshTokenEntity` | `OrganizationMembershipJpaRepository`, `UserAccountJpaRepository`, `RefreshTokenJpaRepository` | Integration test in `AuthAndTenantIsolationIntegrationTests` | ✅ Completed | JWT asymmetric tokens (15m), 30m sliding refresh token rotation, replay detection, tenant switching, frontend 30m idle logout |
 | `organization` | `OrganizationFacade` | `OrganizationEntity`, `OrganizationSettingEntity` | Integration test in `AuthAndTenantIsolationIntegrationTests` | ✅ Completed | Tenant configuration, RLS enforcement defense-in-depth, localized settings |
 | `vendor` | `VendorFacade` | `VendorEntity` | `VendorJpaRepository`, `VendorDocumentInvoiceProcessingIntegrationTests` | ✅ Completed | Vendor master data, ISO country/currency validation, tenant scoping |
 | `document` | `DocumentFacade` | Storage adapter (`LocalFileObjectStorageAdapter`), `DocumentMetadataEntity` | `DocumentValidationServiceTests` | ✅ Completed | MIME/signature validation, 20MB limit, private bucket/local storage |

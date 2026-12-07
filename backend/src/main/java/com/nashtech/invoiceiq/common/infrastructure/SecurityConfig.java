@@ -23,15 +23,16 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
-import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
-import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtClaimNames;
+import org.springframework.security.oauth2.jwt.JwtClaimValidator;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 
 import java.io.IOException;
@@ -66,21 +67,20 @@ public class SecurityConfig {
     public JwtDecoder jwtDecoder(JwtKeyProvider keyProvider, JwtProperties properties) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withPublicKey(keyProvider.getPublicKey()).build();
         OAuth2TokenValidator<Jwt> withIssuer = JwtValidators.createDefaultWithIssuer(properties.issuer());
-        OAuth2TokenValidator<Jwt> withAudience = jwt -> {
-            List<String> audience = jwt.getAudience();
-            if (audience != null && audience.contains(properties.audience())) {
-                return OAuth2TokenValidatorResult.success();
-            }
-            return OAuth2TokenValidatorResult.failure(
-                    new OAuth2Error("invalid_token", "Required audience is missing", null)
-            );
-        };
+        OAuth2TokenValidator<Jwt> withAudience = new JwtClaimValidator<List<String>>(
+                JwtClaimNames.AUD,
+                audience -> audience != null && audience.contains(properties.audience())
+        );
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(withIssuer, withAudience));
         return decoder;
     }
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtDecoder jwtDecoder) throws Exception {
+        AuthenticationEntryPoint unauthorizedEntryPoint = (request, response, authException) ->
+                writeProblemJson(response, HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized",
+                        "Authentication is required", "UNAUTHORIZED");
+
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -100,14 +100,10 @@ public class SecurityConfig {
                                 .decoder(jwtDecoder)
                                 .jwtAuthenticationConverter(jwtAuthenticationConverter())
                         )
-                        .authenticationEntryPoint((request, response, authException) ->
-                                writeProblemJson(response, HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized",
-                                        "Authentication is required", "UNAUTHORIZED"))
+                        .authenticationEntryPoint(unauthorizedEntryPoint)
                 )
                 .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint((request, response, authException) ->
-                                writeProblemJson(response, HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized",
-                                        "Authentication is required", "UNAUTHORIZED"))
+                        .authenticationEntryPoint(unauthorizedEntryPoint)
                         .accessDeniedHandler((request, response, accessDeniedException) ->
                                 writeProblemJson(response, HttpServletResponse.SC_FORBIDDEN, "Forbidden",
                                         "Access denied", "FORBIDDEN"))
