@@ -9,7 +9,7 @@ InvoiceIQ is a multi-tenant B2B SaaS platform handling sensitive financial docum
 
 ## Decision
 Use a **shared PostgreSQL database and shared schema** with mandatory `organization_id UUID NOT NULL` on all tenant-owned tables, reinforced by **PostgreSQL Row-Level Security (RLS)** as defense in depth:
-1. **Trusted context:** `organization_id` and `user_id` are derived exclusively from the verified server-side authentication principal/session context—never from request bodies or query parameters alone.
+1. **Trusted context:** `organization_id` and `user_id` are derived exclusively from the verified server-side authentication principal/session context-never from request bodies or query parameters alone.
 2. **Composite foreign keys:** Tenant-owned parent-child relationships use composite foreign keys `(organization_id, <parent_id>)` to prevent cross-tenant references at the database level.
 3. **PostgreSQL RLS:** Enable RLS policies on tenant-owned tables using a transaction-scoped session setting (e.g., `SET LOCAL app.current_organization_id = '...'`), thoroughly tested with HikariCP connection pooling to ensure no session-state leakage across requests.
 4. **Object storage:** Cloud Storage keys are prefixed by tenant (`orgs/{organization_id}/invoices/...`) and accessed only after backend authorization.

@@ -1,8 +1,8 @@
-# 05 — Database Design & ER Diagram
+# 05 - Database Design & ER Diagram
 
 - Product: InvoiceIQ
 - Document type: Logical Data Model and PostgreSQL Design
-- Status: Finalized MVP baseline (2026-11-28) — ready for Liquibase changelog authoring
+- Status: Finalized MVP baseline (2026-11-28) - ready for Liquibase changelog authoring
 - Database: PostgreSQL
 - ORM: Spring Data JPA / Hibernate
 - Dynamic query layer: QueryDSL

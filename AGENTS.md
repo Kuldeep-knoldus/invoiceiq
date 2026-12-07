@@ -1,4 +1,4 @@
-# InvoiceIQ — AI Agent Entry Point
+# InvoiceIQ - AI Agent Entry Point
 
 ## Purpose
 InvoiceIQ is a multi-tenant, AI-assisted Accounts Payable platform. It helps finance teams ingest invoices, extract structured data, validate invoice details, detect potential duplicates, match invoices to purchase orders, route exceptions for human review, and report on payable operations.

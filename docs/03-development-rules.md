@@ -1,4 +1,4 @@
-# 03 — Development Standards & Rules
+# 03 - Development Standards & Rules
 
 - Product: InvoiceIQ
 - Document type: Engineering Development Standard
@@ -15,7 +15,7 @@
 7. All code must compile, pass relevant tests, and be formatted before a change is considered complete.
 8. Never commit secrets, customer documents, production data, or credentials.
 
-## 2. Frontend — Angular
+## 2. Frontend - Angular
 
 ### Project standards
 - Use the exact Angular version pinned in the repository.
@@ -56,7 +56,7 @@
 - Mock network boundaries; do not mock the behavior under test.
 - Include tests for unauthorized and cross-tenant UI states, while recognizing backend enforcement is mandatory.
 
-## 3. Backend — Java 21+ and Spring Boot 4+
+## 3. Backend - Java 21+ and Spring Boot 4+
 
 ### Java standards
 - Use Java 21+ language features where they improve clarity.

@@ -1,4 +1,4 @@
-# 04 — AI Agent Guidelines & Rules
+# 04 - AI Agent Guidelines & Rules
 
 - Product: InvoiceIQ
 - Document type: AI Coding Agent and Runtime AI Governance Standard
@@ -10,7 +10,7 @@ This document defines two distinct areas:
 
 These must not be confused. Coding-agent permission to edit source code does not grant runtime agents permission to perform financial actions.
 
-# Part A — AI coding assistant rules
+# Part A - AI coding assistant rules
 
 ## A1. Before making changes
 The coding agent must:
@@ -64,7 +64,7 @@ Include:
 - Known limitations.
 - Follow-up items.
 
-# Part B — Runtime AI agent governance
+# Part B - Runtime AI agent governance
 
 ## B1. Core principles
 - AI agents are assistive components, not authorities over financial records.

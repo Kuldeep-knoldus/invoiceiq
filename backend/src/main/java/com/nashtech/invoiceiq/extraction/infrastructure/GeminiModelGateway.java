@@ -79,7 +79,7 @@ public class GeminiModelGateway implements ModelGateway {
         try {
             return GeminiClient.postGenerateContent(restClient, aiProperties, body);
         } catch (HttpServerErrorException.ServiceUnavailable | HttpClientErrorException.TooManyRequests transientEx) {
-            log.info("Gemini returned transient {} — retrying once after 1500ms", transientEx.getStatusCode());
+            log.info("Gemini returned transient {} - retrying once after 1500ms", transientEx.getStatusCode());
             try {
                 Thread.sleep(1500);
             } catch (InterruptedException ie) {

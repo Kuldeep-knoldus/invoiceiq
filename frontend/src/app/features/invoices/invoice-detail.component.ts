@@ -145,11 +145,11 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
                 </div>
                 <div>
                   <div class="text-on-surface-variant">Invoice Date</div>
-                  <div class="font-medium mt-0.5">{{ inv.invoiceDate || '—' }}</div>
+                  <div class="font-medium mt-0.5">{{ inv.invoiceDate || '-' }}</div>
                 </div>
                 <div>
                   <div class="text-on-surface-variant">Due Date</div>
-                  <div class="font-medium mt-0.5">{{ inv.dueDate || '—' }}</div>
+                  <div class="font-medium mt-0.5">{{ inv.dueDate || '-' }}</div>
                 </div>
                 <div>
                   <div class="text-on-surface-variant">Scan / Currency</div>
@@ -310,7 +310,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
 
                 @if (extraction(); as ext) {
                   <div class="flex items-center gap-2 text-xs">
-                    <span class="font-mono text-on-surface-variant">{{ ext.modelName || '—' }}</span>
+                    <span class="font-mono text-on-surface-variant">{{ ext.modelName || '-' }}</span>
                     @if (ext.validationStatus) {
                       <app-status-badge [status]="ext.validationStatus" />
                     }
@@ -321,7 +321,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
               @if (activeTab() === 'extraction') {
                 @if (inv.status === 'UPLOADED' || inv.status === 'QUEUED' || inv.status === 'PROCESSING') {
                   <p class="m-0 text-xs text-on-surface-variant">
-                    Status is <strong class="font-mono">{{ inv.status }}</strong> — background worker is processing this
+                    Status is <strong class="font-mono">{{ inv.status }}</strong> - background worker is processing this
                     document.
                   </p>
                 } @else if (extraction(); as ext) {
@@ -345,17 +345,17 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
                         <div>
                           <div class="text-on-surface-variant">Vendor</div>
                           <div class="font-semibold text-on-surface truncate">
-                            {{ view.vendorName || '—' }}
+                            {{ view.vendorName || '-' }}
                           </div>
                         </div>
                         <div>
                           <div class="text-on-surface-variant">Tax ID</div>
-                          <div class="font-mono text-on-surface">{{ view.vendorTaxId || '—' }}</div>
+                          <div class="font-mono text-on-surface">{{ view.vendorTaxId || '-' }}</div>
                         </div>
                         <div>
                           <div class="text-on-surface-variant">Invoice #</div>
                           <div class="font-mono font-semibold text-on-surface">
-                            {{ view.invoiceNumber || '—' }}
+                            {{ view.invoiceNumber || '-' }}
                           </div>
                         </div>
                         <div>
@@ -415,7 +415,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
                                 <tr>
                                   <td class="font-mono text-xs">{{ li.lineNumber }}</td>
                                   <td class="text-xs">{{ li.description }}</td>
-                                  <td class="font-mono text-xs">{{ li.quantity ?? '—' }}</td>
+                                  <td class="font-mono text-xs">{{ li.quantity ?? '-' }}</td>
                                   <td class="text-xs">
                                     <app-money-display
                                       [amount]="li.unitPrice"
@@ -451,7 +451,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
                                     {{ t.taxSchemeCode || '' }} {{ t.taxTypeCode || 'TAX' }}
                                   </td>
                                   <td class="font-mono text-xs">
-                                    {{ t.taxRate !== null ? (t.taxRate * 100).toFixed(2) + '%' : '—' }}
+                                    {{ t.taxRate !== null ? (t.taxRate * 100).toFixed(2) + '%' : '-' }}
                                   </td>
                                   <td class="text-xs">
                                     <app-money-display
@@ -582,7 +582,7 @@ export class InvoiceDetailComponent implements OnInit, OnDestroy {
       uncertainFields: rawUncertain.filter((f): f is string => typeof f === 'string' && f.length > 0),
       lineItems: rawLines.map((item: Record<string, unknown>, idx: number) => ({
         lineNumber: asNum(item['lineNumber']) ?? idx + 1,
-        description: asStr(item['description']) ?? '—',
+        description: asStr(item['description']) ?? '-',
         quantity: asNum(item['quantity']),
         unitPrice: asNum(item['unitPrice']),
         lineTotal: asNum(item['lineTotal']),

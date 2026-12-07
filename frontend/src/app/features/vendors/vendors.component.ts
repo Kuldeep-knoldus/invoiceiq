@@ -100,7 +100,7 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
           <ng-container table-body>
             @for (v of vendors(); track v.id) {
               <tr>
-                <td class="font-mono">{{ v.vendorCode || '—' }}</td>
+                <td class="font-mono">{{ v.vendorCode || '-' }}</td>
                 <td>{{ v.legalName }}</td>
                 <td class="font-mono">{{ v.countryCode }}</td>
                 <td class="font-mono">{{ v.defaultCurrencyCode }}</td>

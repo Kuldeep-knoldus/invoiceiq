@@ -154,8 +154,8 @@ import { StatusBadgeComponent } from '../../shared/components/status-badge/statu
                   {{ inv.invoiceNumber || fallbackInvoiceNumbers().get(inv.id) }}
                 </td>
                 <td><app-status-badge [status]="inv.status" /></td>
-                <td class="text-xs">{{ inv.invoiceDate || '—' }}</td>
-                <td class="text-xs">{{ inv.dueDate || '—' }}</td>
+                <td class="text-xs">{{ inv.invoiceDate || '-' }}</td>
+                <td class="text-xs">{{ inv.dueDate || '-' }}</td>
                 <td class="font-medium">
                   <app-money-display [amount]="inv.totalAmount" [currencyCode]="inv.currencyCode" />
                 </td>

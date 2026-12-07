@@ -12,7 +12,7 @@ Use **Google Vertex AI (Gemini)** accessed through **Spring AI** behind an appli
 1. **Provider & Region:** Google Vertex AI Gemini models deployed in `asia-south1` (Mumbai) as the primary GCP region (with configurable region/endpoint per environment).
 2. **Data governance:** Vertex AI enterprise terms ensure customer prompts and documents are not used to train foundation models.
 3. **Abstraction:** Business modules depend only on internal ports (`InvoiceExtractionService`, `ModelGateway`), never directly on Vertex AI SDK classes.
-4. **Structured output & validation:** Use schema-constrained structured output, but treat all model output as untrusted input—validating against application schemas and deterministic rules before persistence.
+4. **Structured output & validation:** Use schema-constrained structured output, but treat all model output as untrusted input-validating against application schemas and deterministic rules before persistence.
 5. **Observability & privacy:** Persist model provider, model name, prompt version, token usage, latency, and outcome in `ai_execution`; redact secrets and avoid logging raw document contents.
 
 ## Alternatives Considered

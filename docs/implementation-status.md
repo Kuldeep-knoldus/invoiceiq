@@ -1,4 +1,4 @@
-# InvoiceIQ — Implementation Status
+# InvoiceIQ - Implementation Status
 
 - **Status as of:** 2026-12-03
 - **Runtime Environment:** Java 21 LTS (Corretto 21.0.5), Spring Boot 4.2.0, Angular 22.3.0, PostgreSQL 18+ (Cloud SQL / Docker)

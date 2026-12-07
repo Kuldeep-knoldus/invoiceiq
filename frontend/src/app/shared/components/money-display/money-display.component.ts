@@ -14,7 +14,7 @@ export class MoneyDisplayComponent {
     const val = this.amount();
     const currency = this.currencyCode();
     if (val === null || val === undefined) {
-      return '—';
+      return '-';
     }
     if (!currency) {
       return val.toFixed(2);

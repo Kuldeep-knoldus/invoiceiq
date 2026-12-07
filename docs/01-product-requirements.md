@@ -1,4 +1,4 @@
-# 01 — Product Requirements & Expectations
+# 01 - Product Requirements & Expectations
 
 - Product: InvoiceIQ
 - Document type: Product Requirements Document (PRD)
@@ -75,7 +75,7 @@ Role names are provisional. In the MVP implementation (`Role.java`), tenant role
 
 ## 5. Core user journeys
 
-### Journey A — Upload and process an invoice
+### Journey A - Upload and process an invoice
 1. An authorized user uploads a PDF or image.
 2. The backend validates file type, size, and security constraints.
 3. The original file is stored in private object storage (`LOCAL_FS` for local MVP, Cloud Storage in GCP).
@@ -84,14 +84,14 @@ Role names are provisional. In the MVP implementation (`Role.java`), tenant role
 6. Non-invoice or structurally invalid documents transition to `FAILED` and trigger an `INVOICE_INVALID` notification; missing/uncertain fields route to `NEEDS_REVIEW` with a notification; valid invoices route to `READY_FOR_APPROVAL`.
 7. Users can inspect the source PDF/image side-by-side with structured extraction results via `GET /api/v1/invoices/{invoiceId}/document` and resolve exceptions.
 
-### Journey B — Create purchase order & match invoice
+### Journey B - Create purchase order & match invoice
 1. A finance operator or admin creates a purchase order with line items.
 2. In addition to supporting manual vendor invoice matching, creating a purchase order in the MVP generates a `NEEDS_REVIEW` PDF invoice (`INV-<poNumber>.pdf`), auto-matches it against the PO, and notifies the creator.
 3. Matching compares vendor, currency, item descriptions/codes, quantities, unit prices, tax, and configured tolerances.
 4. Unmatched or out-of-tolerance results become exceptions.
 5. A reviewer records a resolution with an audit trail.
 
-### Journey C — Approve an invoice
+### Journey C - Approve an invoice
 1. A validated invoice enters the configured approval workflow.
 2. The system determines eligible approvers from organization policy.
 3. An approver reviews invoice data, source document, validation results, and matching results.
@@ -99,7 +99,7 @@ Role names are provisional. In the MVP implementation (`Role.java`), tenant role
 5. The state transition and actor are recorded.
 6. Approval does not trigger payment in the MVP.
 
-### Journey D — Ask a financial question
+### Journey D - Ask a financial question
 1. An authorized user asks a question about their organization's invoices.
 2. The assistant interprets the request and uses approved, tenant-scoped read tools.
 3. The backend executes validated queries and returns factual results.

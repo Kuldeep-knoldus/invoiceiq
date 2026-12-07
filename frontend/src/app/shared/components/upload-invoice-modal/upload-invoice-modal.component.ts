@@ -70,7 +70,7 @@ const ALLOWED_EXTENSIONS = /\.(pdf|jpe?g|png|webp|gif|bmp|tiff?|heic|heif)$/i;
                     >progress_activity</span
                   >
                   <div>
-                    <div class="font-semibold">Stage 1/3 — Checking invoice validity</div>
+                    <div class="font-semibold">Stage 1/3 - Checking invoice validity</div>
                     <div class="text-xs opacity-90">
                       AI is verifying whether this is a valid invoice and extracting fields...
                     </div>
@@ -90,7 +90,7 @@ const ALLOWED_EXTENSIONS = /\.(pdf|jpe?g|png|webp|gif|bmp|tiff?|heic|heif)$/i;
                   role="alert">
                   <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">warning</span>
                   <div>
-                    <div class="font-semibold">Valid Invoice — Pending Human Review</div>
+                    <div class="font-semibold">Valid Invoice - Pending Human Review</div>
                     <div class="text-xs mt-0.5">{{ analysisMessage() }}</div>
                   </div>
                 </div>
@@ -384,7 +384,7 @@ export class UploadInvoiceModalComponent implements OnInit, OnDestroy {
             this.analysisStage.set('VALID');
             const label = inv.invoiceNumber ? `${inv.invoiceNumber}` : 'Invoice';
             this.analysisMessage.set(
-              `${label} (${inv.currencyCode} ${inv.totalAmount ?? '—'}) passed automated checks.`,
+              `${label} (${inv.currencyCode} ${inv.totalAmount ?? '-'}) passed automated checks.`,
             );
             this.emitRefreshEvents();
           } else if (this.pollAttempts >= 15) {

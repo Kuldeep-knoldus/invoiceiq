@@ -1,4 +1,4 @@
-# 02 — Technology Stack & Architecture
+# 02 - Technology Stack & Architecture
 
 - Product: InvoiceIQ
 - Document type: Technical Architecture Baseline

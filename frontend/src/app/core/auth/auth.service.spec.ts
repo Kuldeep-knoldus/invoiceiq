@@ -62,14 +62,14 @@ describe('AuthService', () => {
     httpMock.expectOne('/api/v1/auth/login').flush(MOCK_SESSION);
     expect(service.isAuthenticated()).toBe(true);
 
-    // Advance 20 minutes, then simulate user activity — should NOT log out at 30m total
+    // Advance 20 minutes, then simulate user activity - should NOT log out at 30m total
     vi.advanceTimersByTime(20 * 60 * 1000);
     doc.dispatchEvent(new Event('keydown'));
     vi.advanceTimersByTime(20 * 60 * 1000);
     httpMock.expectNone('/api/v1/auth/logout');
     expect(service.isAuthenticated()).toBe(true);
 
-    // Advance the remaining 10+ minutes without activity — should log out
+    // Advance the remaining 10+ minutes without activity - should log out
     vi.advanceTimersByTime(10 * 60 * 1000);
     httpMock.expectOne('/api/v1/auth/logout').flush(null);
 
