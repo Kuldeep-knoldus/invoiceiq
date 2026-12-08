@@ -114,7 +114,7 @@ interface FutureFeatureItem {
         </div>
 
         <div class="flex items-center justify-between gap-2 flex-wrap pt-1">
-          <span class="text-[10px] text-on-surface-variant"> Implementation baseline: 03 December 2026 </span>
+          <span class="text-[10px] text-on-surface-variant"> Implementation baseline: 07 December 2026 </span>
           <span class="text-[10px] font-mono text-on-surface-variant">
             Java 21 · Spring Boot 4.2.0 · Angular 22.3.0 · PostgreSQL 18+
           </span>
@@ -509,7 +509,7 @@ export class PlatformOverviewComponent {
       badge: 'Implemented',
       badgeClass: 'bg-emerald-500/15 text-emerald-700',
       detail:
-        'Purchase-order matching, approval workflows, audit history, notifications, dashboards, and financial Q&A.',
+        'Purchase-order matching, approval workflows, audit history, notifications, dashboards, and Voice AI Agent.',
     },
     {
       name: 'Cloud & External Integrations',
@@ -691,12 +691,12 @@ export class PlatformOverviewComponent {
     },
     {
       id: 'ai-assistant',
-      name: 'AI Financial Assistant & Analytics',
+      name: 'Voice AI Agent & Financial Analytics',
       category: 'AI & Rules',
-      badge: 'Tenant-scoped · Fast-Path',
-      role: 'Allows finance users to ask questions about invoices, spending, and payable operations using authorized application data.',
+      badge: 'Voice STT/TTS · Charts · Date Parsing',
+      role: 'Lets finance users converse by voice or text with an animated AI agent to query tenant-scoped invoice metrics, statuses, and date ranges.',
       integration:
-        'AiAssistantService exposes allowlisted, read-only tools backed by authorized application queries. Results remain organization-scoped, skip external Gemini calls when zero invoices match, and include deterministic fallback behavior.',
+        'AiAssistantService exposes allowlisted, read-only tools with intent-aware status filtering, natural-language date-range extraction, and deterministic fallback. The Angular VoiceAgentService uses browser-native Web Speech API (STT/TTS) alongside AgentAvatarComponent and interactive SVG Donut/Bar charts.',
     },
     {
       id: 'ai-cost-cache',
@@ -741,7 +741,7 @@ export class PlatformOverviewComponent {
       badge: 'Angular 22.3.0 · OnPush',
       role: 'Provides the finance workspace for managing invoices, vendors, purchase orders, approvals, reports, and organization settings.',
       integration:
-        'The standalone Angular application uses feature-based routes and components with reactive state management. Implemented screens cover authentication, dashboard, invoice details, approvals, vendors, purchase orders, financial assistant, notifications, users, and organization settings.',
+        'The standalone Angular application uses feature-based routes and components with reactive state management. Implemented screens cover authentication, dashboard, invoice details, approvals, vendors, purchase orders, Voice AI Agent, notifications, users, and organization settings.',
     },
     {
       id: 'frontend-tooling',
@@ -881,6 +881,13 @@ export class PlatformOverviewComponent {
       syncTarget: 'Jurisdiction-specific Tax Rules',
       outcome:
         'Extend the existing tax configuration model to support additional countries, tax schemes, currencies, and jurisdiction-specific invoice requirements after appropriate implementation and review.',
+    },
+    {
+      title: 'Server-Side Multimodal Voice & Tool Expansion',
+      priority: 'Future',
+      syncTarget: 'IQ AI Agent & Vendor/PO Tools',
+      outcome:
+        'Add optional Gemini multimodal audio transcription for cross-browser voice support alongside read-only vendor and purchase-order agentic lookup tools.',
     },
     {
       title: 'Advanced Invoice Similarity',

@@ -133,10 +133,14 @@ import { UploadInvoiceModalComponent } from '../../components/upload-invoice-mod
               class="iq-nav-link"
               [class.justify-center]="sidebarCollapsed()"
               [class.px-2]="sidebarCollapsed()"
-              title="Financial Q&A">
+              title="IQ AI Agent">
               <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">smart_toy</span>
               @if (!sidebarCollapsed()) {
-                <span>Financial Q&amp;A</span>
+                <span class="flex-1">IQ AI Agent</span>
+                <span
+                  class="px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+                  Voice
+                </span>
               }
             </a>
             <a

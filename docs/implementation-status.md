@@ -1,6 +1,6 @@
 # InvoiceIQ - Implementation Status
 
-- **Status as of:** 2026-12-03
+- **Status as of:** 2026-12-07
 - **Runtime Environment:** Java 21 LTS (Corretto 21.0.5), Spring Boot 4.2.0, Angular 22.3.0, PostgreSQL 18+ (Cloud SQL / Docker)
 - **Modular Monolith Verification:** Spring Modulith verification (`ModularArchitectureTests` and `package-info.java`) removed per user instruction (note: conflicts with ADR-001 automated boundary test requirement)
 
@@ -22,7 +22,7 @@
 | `matching` | `PoMatchingFacade` | `PoMatchEntity`, `PoMatchLineEntity` | `PoMatchingEngineTests` | ✅ Completed | Header & line-level matching, tolerance bounds, explainable match statuses |
 | `approval` | `ApprovalService` | `ApprovalPolicyEntity`, `ApprovalRequestEntity`, `ApprovalTaskEntity`, `ApprovalDecisionEntity` | `PoMatchingAndApprovalIntegrationTests` | ✅ Completed | Single-stage policies, role-based tasks, mandatory separation of duties (uploader cannot approve) |
 | `analytics` | `AnalyticsService` | Status aggregates & dashboard projections | `AnalyticsAssistantNotificationAndCorrectionIntegrationTests` | ✅ Completed | Database-persisted metrics by status, currency, and date range |
-| `aiassistant` | `AiAssistantService` | Allowlisted read-only tools, Gemini Q&A with deterministic fallback | `AnalyticsAssistantNotificationAndCorrectionIntegrationTests` | ✅ Completed | Strictly tenant-scoped, no arbitrary SQL, no unverified hallucinations |
+| `aiassistant` | `AiAssistantService` | Allowlisted read-only tools, Gemini Q&A with intent-aware deterministic fallback | `AiAssistantServiceTests`, `AnalyticsAssistantNotificationAndCorrectionIntegrationTests` | ✅ Completed | Strictly tenant-scoped, status-filtered answers, natural-language date-range extraction |
 | `notification`| `NotificationService` | `NotificationEntity` | `AnalyticsAssistantNotificationAndCorrectionIntegrationTests` | ✅ Completed | User- & tenant-isolated in-app notification inbox |
 | `audit` | `AuditFacade` | `AuditEventEntity` | Checked across all integration tests | ✅ Completed | Append-only audit events with JSON before/after snapshots and correlation IDs |
 | `orchestration`| `InvoiceProcessingWorker` | Durable job lease claim, stage transitions | `InvoiceProcessingPipelineIntegrationTests` | ✅ Completed | Acyclic worker polling, retry backoff with jitter, dead-letter routing |
@@ -39,7 +39,7 @@
 | `/approvals` | `ApprovalsComponent` | `approval_queue_decision` | ✅ Completed | Pending task queue, separation-of-duties enforcement, approve/reject modal |
 | `/vendors` | `VendorsComponent` | `vendor_directory_org_settings` | ✅ Completed | Vendor master listing, modal for supplier registration |
 | `/purchase-orders` | `PurchaseOrdersComponent` | `purchase_orders_tolerance_settings` | ✅ Completed | PO register, line item expansion, creation form with tolerances |
-| `/assistant` | `AssistantComponent` | `financial_q_a_assistant_reports` | ✅ Completed | Interactive financial assistant query bar, tabular report breakdown, audit tags |
+| `/assistant` | `AssistantComponent` | `financial_q_a_assistant_reports` | ✅ Completed | Voice-enabled IQ AI Agent (Web Speech STT/TTS, animated robot avatar, SVG Donut/Bar chart, expandable chat) |
 | `/notifications` | `NotificationsComponent` | Mockup suite | ✅ Completed | In-app alerts, read tracking |
 | `/users` | `UsersComponent` | `platform_admin_tenant_lifecycle_roles` | ✅ Completed | Member listing, role assignment (ADMIN, MANAGER, USER) |
 | `/settings` | `OrganizationSettingsComponent` | `vendor_directory_org_settings` | ✅ Completed | Organization details and key-value tolerance configuration |
@@ -63,5 +63,5 @@
 ## 4. Test Suite Baseline
 
 - **Architecture tests:** Removed (`ModularArchitectureTests` removed along with `package-info.java`)
-- **Unit tests:** 10 / 10 passing (`DocumentValidationServiceTests`, `ExtractedInvoiceAndDuplicateUnitTests`, `InvoiceStateMachineTests`, `PoMatchingEngineTests`, `ValidationRuleEngineTests`, `GeminiModelGatewayTests`)
+- **Unit tests:** Backend unit suites passing (`DocumentValidationServiceTests`, `ExtractedInvoiceAndDuplicateUnitTests`, `InvoiceStateMachineTests`, `PoMatchingEngineTests`, `ValidationRuleEngineTests`, `GeminiModelGatewayTests`, `AiAssistantServiceTests`); Frontend Vitest suite passing (11 files, 19 tests).
 - **Integration tests:** 5 test suites defined with MockMvc & Testcontainers PostgreSQL (requires Docker daemon in environment).
