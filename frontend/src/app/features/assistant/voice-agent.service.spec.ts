@@ -14,14 +14,14 @@ describe('VoiceAgentService', () => {
 
   it('strips markdown formatting and humanizes statuses, dates, and currencies for speech', () => {
     const cleaned = stripMarkdownForSpeech(
-      'Between 2026-12-01 and 2026-12-05: **NEEDS_REVIEW** has 2 invoice(s) totaling `INR 980.0000` and `USD 100.5000`.',
+      'Between 2026-12-01 and 2026-12-05: **NEEDS_REVIEW** has 2 invoice(s) totaling `INR 1,820.0000` and `USD 100.5000`.',
     );
     expect(cleaned).not.toContain('invoice(s)');
     expect(cleaned).not.toContain('NEEDS_REVIEW');
     expect(cleaned).toContain('needs review');
     expect(cleaned).toContain('2 invoices');
-    expect(cleaned).toContain('rupees 980');
-    expect(cleaned).toContain('dollars 100.50');
+    expect(cleaned).toContain('1,820 rupees');
+    expect(cleaned).toContain('100.50 dollars');
     expect(cleaned).toContain('Dec 1, 2026');
   });
 

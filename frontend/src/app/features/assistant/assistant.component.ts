@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { extractApiErrorMessage } from '../../core/api/api-error.util';
 import { AssistantResponse } from '../../core/api/api.models';
 import { MoneyDisplayComponent } from '../../shared/components/money-display/money-display.component';
+import { ModalComponent } from '../../shared/components/modal/modal.component';
 import { StatusBadgeComponent } from '../../shared/components/status-badge/status-badge.component';
 import { AgentAvatarComponent, AgentAvatarState } from './agent-avatar.component';
 import { AgentChartComponent } from './agent-chart.component';
@@ -31,7 +32,14 @@ const SUGGESTED_PROMPTS = [
 @Component({
   selector: 'app-assistant',
   standalone: true,
-  imports: [FormsModule, StatusBadgeComponent, MoneyDisplayComponent, AgentAvatarComponent, AgentChartComponent],
+  imports: [
+    FormsModule,
+    StatusBadgeComponent,
+    MoneyDisplayComponent,
+    ModalComponent,
+    AgentAvatarComponent,
+    AgentChartComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-col gap-5 max-w-[1400px] mx-auto">
@@ -86,6 +94,22 @@ const SUGGESTED_PROMPTS = [
           </label>
           <button
             type="button"
+            class="iq-btn text-xs py-1.5 px-3 rounded-full"
+            [class.iq-btn-secondary]="!useAiLlm()"
+            [class.bg-sky-500/15]="useAiLlm()"
+            [class.text-sky-700]="useAiLlm()"
+            [class.dark:text-sky-300]="useAiLlm()"
+            [class.border-sky-500/40]="useAiLlm()"
+            [attr.aria-pressed]="useAiLlm()"
+            title="Toggle between 0-token local Fast Mode and Gemini AI phrasing"
+            (click)="useAiLlm.set(!useAiLlm())">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">
+              {{ useAiLlm() ? 'auto_awesome' : 'bolt' }}
+            </span>
+            {{ useAiLlm() ? 'AI Mode: Gemini' : 'Fast Mode: 0 AI Calls' }}
+          </button>
+          <button
+            type="button"
             class="iq-btn iq-btn-secondary text-xs py-1.5 px-3 rounded-full"
             [attr.aria-pressed]="chatExpanded()"
             (click)="chatExpanded.set(!chatExpanded())">
@@ -103,6 +127,14 @@ const SUGGESTED_PROMPTS = [
               New Session
             </button>
           }
+          <button
+            type="button"
+            class="iq-btn iq-btn-secondary text-xs py-1.5 px-3 rounded-full"
+            aria-label="Open agent guide and edge cases"
+            (click)="infoModalOpen.set(true)">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">info</span>
+            Agent Guide
+          </button>
         </div>
       </header>
 
@@ -526,6 +558,129 @@ const SUGGESTED_PROMPTS = [
           </section>
         </div>
       </div>
+
+      <!-- Agent Guide, Supported Queries & Edge Cases Modal -->
+      @if (infoModalOpen()) {
+        <app-modal
+          title="IQ AI Agent Guide"
+          subtitle="Supported queries, date shortcuts, AI mode toggle, and edge-case handling."
+          maxWidthClass="max-w-3xl"
+          (closed)="infoModalOpen.set(false)">
+          <div class="flex flex-col gap-4 text-xs">
+            <!-- Mode Comparison Banner -->
+            <div
+              class="rounded-xl border border-outline-variant bg-surface-low/60 p-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-on-surface">
+                <span class="material-symbols-outlined text-[18px] text-secondary" aria-hidden="true">tune</span>
+                <span>
+                  <strong>Fast Mode (0 AI Calls)</strong> answers deterministically from tenant DB. Toggle
+                  <strong>AI Mode: Gemini</strong> in the header to use LLM phrasing when configured.
+                </span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <!-- Supported Analytics -->
+              <section class="rounded-xl border border-outline-variant bg-surface p-4 flex flex-col gap-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <h3 class="m-0 font-display text-xs font-semibold text-on-surface">Supported AP Analytics</h3>
+                </div>
+                <ul class="m-0 pl-4 flex flex-col gap-2 text-on-surface-variant leading-5">
+                  <li>
+                    <strong class="text-on-surface">Status filtering:</strong> Shows only the status asked
+                    (<code>approved</code>, <code>pending</code>, <code>needs review</code>, <code>failed</code> /
+                    <code>invalid</code>, <code>rejected</code>, <code>cancelled</code>).
+                  </li>
+                  <li>
+                    <strong class="text-on-surface">Grouped by currency:</strong> Separates <code>INR</code> and
+                    <code>USD</code> into clean sections with per-currency totals.
+                  </li>
+                  <li>
+                    <strong class="text-on-surface">Impact &amp; ratio:</strong> Calculates exact <code>%</code> of
+                    cancelled/invalid invoices vs. approved spend.
+                  </li>
+                  <li>
+                    <strong class="text-on-surface">Spend run-rate:</strong> Computes monthly AP spend average and
+                    clarifies payables vs. sales revenue.
+                  </li>
+                </ul>
+              </section>
+
+              <!-- Voice & Date Parsing -->
+              <section class="rounded-xl border border-outline-variant bg-surface p-4 flex flex-col gap-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                  <h3 class="m-0 font-display text-xs font-semibold text-on-surface">Voice &amp; Text Date Parsing</h3>
+                </div>
+                <ul class="m-0 pl-4 flex flex-col gap-2 text-on-surface-variant leading-5">
+                  <li>
+                    <strong class="text-on-surface">Shortcuts:</strong> <code>today</code>, <code>yesterday</code>,
+                    <code>this week</code>, <code>last week</code>, <code>this month</code>, <code>last month</code>.
+                  </li>
+                  <li>
+                    <strong class="text-on-surface">Rolling windows:</strong> <code>last 7 days</code>,
+                    <code>last 2 weeks</code>, <code>last 3 months</code>, <code>last 1 year</code>.
+                  </li>
+                  <li>
+                    <strong class="text-on-surface">Explicit dates:</strong> <code>from Dec 1 to Dec 5</code>,
+                    <code>1st Dec to 5th Dec</code>, or <code>2026-12-01 to 2026-12-05</code>.
+                  </li>
+                  <li>
+                    <strong class="text-on-surface">Default fallback:</strong> Automatically uses the
+                    <strong>last 30 days</strong> if no date is spoken or selected.
+                  </li>
+                </ul>
+              </section>
+            </div>
+
+            <!-- Edge Cases & Guardrails -->
+            <section class="rounded-xl border border-outline-variant bg-surface p-4 flex flex-col gap-2.5">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <h3 class="m-0 font-display text-xs font-semibold text-on-surface">
+                  Edge Cases, Invalid Inputs &amp; Guardrails
+                </h3>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2 text-on-surface-variant leading-5">
+                <div>
+                  <strong class="text-on-surface">Small talk:</strong> <em>&ldquo;Hello&rdquo;</em>,
+                  <em>&ldquo;How are you?&rdquo;</em>, <em>&ldquo;Thanks&rdquo;</em> &rarr; natural reply, no table.
+                </div>
+                <div>
+                  <strong class="text-on-surface">Uncertain / noise:</strong> <em>&ldquo;I don&apos;t know&rdquo;</em>,
+                  <em>&ldquo;um&rdquo;</em>, &lt; 3 chars &rarr; guided suggestions.
+                </div>
+                <div>
+                  <strong class="text-on-surface">Zero matches:</strong> Empty periods or unmatched statuses clearly
+                  state no invoices were found (no empty tables).
+                </div>
+                <div>
+                  <strong class="text-on-surface">Off-topic / mic blocked:</strong> Polite AP guardrail in Fast Mode;
+                  inline alert if browser mic is unavailable.
+                </div>
+              </div>
+            </section>
+
+            <!-- Clickable Test Cases -->
+            <div class="flex flex-col gap-2 pt-1">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
+                Try an Example or Edge Case
+              </span>
+              <div class="flex flex-wrap gap-1.5">
+                @for (sample of guideExamples; track sample) {
+                  <button
+                    type="button"
+                    class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-surface-low hover:bg-surface-container text-on-surface border border-outline-variant cursor-pointer transition-colors"
+                    (click)="infoModalOpen.set(false); askPrompt(sample)">
+                    {{ sample }}
+                  </button>
+                }
+              </div>
+            </div>
+          </div>
+        </app-modal>
+      }
     </div>
   `,
 })
@@ -534,14 +689,22 @@ export class AssistantComponent {
   readonly voice = inject(VoiceAgentService);
 
   readonly suggestedPrompts = SUGGESTED_PROMPTS;
+  readonly guideExamples = [
+    'Last 3 months investment summary',
+    'Cancelled or invalid invoice impact last 1 year',
+    'How are you?',
+    "I don't know",
+  ];
 
   question = '';
   fromDate = '';
   toDate = '';
 
   readonly autoSendVoice = signal(true);
+  readonly useAiLlm = signal(false);
   readonly chatExpanded = signal(false);
   readonly showDateFilter = signal(false);
+  readonly infoModalOpen = signal(false);
   readonly loading = signal(false);
   readonly turns = signal<AgentTurn[]>([]);
   private nextTurnId = 1;
@@ -631,6 +794,7 @@ export class AssistantComponent {
         question: trimmed,
         fromDate: this.fromDate || null,
         toDate: this.toDate || null,
+        useLlm: this.useAiLlm(),
       })
       .subscribe({
         next: (res) => {

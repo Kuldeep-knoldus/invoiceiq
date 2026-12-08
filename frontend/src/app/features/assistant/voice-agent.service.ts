@@ -238,11 +238,13 @@ export function stripMarkdownForSpeech(raw: string): string {
         ? `${year}-${month}-${day}`
         : date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     })
-    .replace(/\b(\d+)\.0{2,4}\b/g, '$1')
-    .replace(/\b(\d+\.\d{2})0+\b/g, '$1')
+    .replace(/([\d,]+)\.0{2,4}\b/g, '$1')
+    .replace(/([\d,]+\.\d{2})0+\b/g, '$1')
+    .replace(/\bINR\s+([\d,]+(?:\.\d+)?)/g, '$1 rupees')
+    .replace(/\bUSD\s+([\d,]+(?:\.\d+)?)/g, '$1 dollars')
     .replace(/\bINR\b/g, 'rupees')
     .replace(/\bUSD\b/g, 'dollars')
-    .replace(/→/g, 'to')
+    .replace(/→|·/g, ', ')
     .replace(/;/g, ',')
     .replace(/\s+/g, ' ')
     .trim();

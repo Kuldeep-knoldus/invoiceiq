@@ -103,4 +103,42 @@ describe('AssistantComponent', () => {
     expect(component.turns()[0].viaVoice).toBe(true);
     expect(component.turns()[0].errorMessage).toContain('Tenant context missing');
   });
+
+  it('opens the Agent Guide modal listing supported cases and edge cases', () => {
+    const fixture = TestBed.createComponent(AssistantComponent);
+    fixture.detectChanges();
+
+    const guideBtn = fixture.nativeElement.querySelector(
+      'button[aria-label="Open agent guide and edge cases"]',
+    ) as HTMLButtonElement;
+    guideBtn.click();
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent as string;
+    expect(fixture.componentInstance.infoModalOpen()).toBe(true);
+    expect(text).toContain('IQ AI Agent Guide');
+    expect(text).toContain('Edge Cases, Invalid Inputs & Guardrails');
+    expect(text).toContain('last 3 months');
+  });
+
+  it('sends useLlm flag when AI Mode is toggled on', () => {
+    const fixture = TestBed.createComponent(AssistantComponent);
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    component.useAiLlm.set(true);
+    component.askPrompt('Why did spending increase?');
+
+    const req = httpMock.expectOne('/api/v1/assistant/query');
+    expect(req.request.body.useLlm).toBe(true);
+    req.flush({
+      organizationId: 'org-1',
+      question: 'Why did spending increase?',
+      answer: 'AI response',
+      appliedFromDate: '2026-11-08',
+      appliedToDate: '2026-12-08',
+      data: [],
+      toolsUsed: ['analytics.getDashboard', 'llm.assistant'],
+    });
+  });
 });

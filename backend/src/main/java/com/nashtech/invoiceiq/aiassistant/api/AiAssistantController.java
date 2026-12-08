@@ -21,13 +21,15 @@ public class AiAssistantController {
 
     @PostMapping("/query")
     public AiAssistantService.AssistantResponse query(@Valid @RequestBody AssistantQueryRequest request) {
-        return assistantService.answerQuestion(request.question(), request.fromDate(), request.toDate());
+        return assistantService.answerQuestion(
+                request.question(), request.fromDate(), request.toDate(), request.useLlm());
     }
 
     public record AssistantQueryRequest(
             @NotBlank @Size(max = 500) String question,
             LocalDate fromDate,
-            LocalDate toDate
+            LocalDate toDate,
+            Boolean useLlm
     ) {
     }
 }
