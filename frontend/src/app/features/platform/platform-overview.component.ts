@@ -205,7 +205,6 @@ interface FutureFeatureItem {
           <div>
             <h2 id="stack-heading" class="m-0 font-display text-sm font-semibold">
               Technology Stack &amp; Integration
-              <span class="text-on-surface-variant font-normal"> ({{ techStack.length }} Components) </span>
             </h2>
 
             <p class="m-0 text-[11px] text-on-surface-variant">
@@ -444,11 +443,6 @@ interface FutureFeatureItem {
               }
             </ng-container>
           </app-data-table>
-
-          <div class="text-[10px] text-on-surface-variant">
-            Displaying {{ filteredTechStack().length }} technology components. Version and implementation details should
-            be verified against the project build files and current source code.
-          </div>
         </app-modal>
       }
     </div>
@@ -593,21 +587,21 @@ export class PlatformOverviewComponent {
     {
       icon: 'settings_suggest',
       label: 'How It Works',
-      headline: 'AI extraction backed by deterministic controls',
+      headline: 'Hybrid AI backed by deterministic controls',
       points: [
-        'AI extracts invoice information from documents using structured output.',
-        'Application rules validate financial calculations, duplicates, and PO details.',
-        'Authorized backend tools provide organization-scoped financial information.',
+        'AI extracts invoice data from documents while a SHA-256 cost cache eliminates duplicate API calls.',
+        'A 4-way Intent Router handles voice/text Q&A and status queries locally with zero LLM tokens.',
+        'Deterministic rules validate financial math, duplicates, GST, and PO tolerances before approval.',
       ],
     },
     {
       icon: 'verified_user',
-      label: 'Why It Matters',
-      headline: 'Better visibility with controlled financial decisions',
+      label: 'Why Organizations Choose It',
+      headline: 'Lower AI spend, faster reviews, and full audit control',
       points: [
-        'Reduces reliance on manual invoice data entry.',
-        'Keeps approval authority and financial validation under application control.',
-        'Maintains traceable records of corrections, decisions, and important changes.',
+        'Cuts LLM API usage by avoiding redundant extraction and Q&A calls on routine queries.',
+        'Empowers finance teams with a hands-free Voice AI Agent and interactive status charts.',
+        'Keeps approval authority, tenant isolation, and audit history strictly under application control.',
       ],
     },
   ];
@@ -691,12 +685,12 @@ export class PlatformOverviewComponent {
     },
     {
       id: 'ai-assistant',
-      name: 'Voice AI Agent & Financial Analytics',
+      name: 'Voice AI Agent & 4-Way Intent Router',
       category: 'AI & Rules',
-      badge: 'Voice STT/TTS · Charts · Date Parsing',
+      badge: '0-Token Fast-Path · STT/TTS · Charts',
       role: 'Lets finance users converse by voice or text with an animated AI agent to query tenant-scoped invoice metrics, statuses, and date ranges.',
       integration:
-        'AiAssistantService exposes allowlisted, read-only tools with intent-aware status filtering, natural-language date-range extraction, and deterministic fallback. The Angular VoiceAgentService uses browser-native Web Speech API (STT/TTS) alongside AgentAvatarComponent and interactive SVG Donut/Bar charts.',
+        'AiAssistantService uses a 4-way intent router (small talk, clarification, structured AP fast-path, and optional LLM fallback via assistantUseLlm) so routine queries use 0 LLM tokens. The Angular VoiceAgentService uses Web Speech API (STT/TTS) alongside AgentAvatarComponent and SVG Donut/Bar charts.',
     },
     {
       id: 'ai-cost-cache',

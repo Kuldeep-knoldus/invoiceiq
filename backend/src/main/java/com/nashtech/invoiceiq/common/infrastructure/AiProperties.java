@@ -16,6 +16,6 @@ public record AiProperties(
         @NotBlank String model,
         @DecimalMin("0.0") @DecimalMax("2.0") double temperature,
         @Min(5) int timeoutSeconds,
-        @Min(128) int maxTokens
-) {
+        @Min(128) int maxTokens,
+        boolean assistantUseLlm) {
 }

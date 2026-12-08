@@ -36,8 +36,8 @@ import java.util.stream.Collectors;
 
 /**
  * Tenant-scoped read-only financial Q&A assistant (FR-062, FR-063, docs/04 §B2-B3).
- * Executes only allowlisted backend queries derived from server-side TenantContext
- * and never invents values or accesses another tenant's records.
+ * Uses a 4-way intent router (small talk, uncertain/noise, structured AP fast-path,
+ * and optional LLM fallback) so standard queries and casual speech require zero LLM calls.
  */
 @Slf4j
 @Service
@@ -47,10 +47,20 @@ public class AiAssistantService {
     private static final String ASSISTANT_PROMPT_TEMPLATE = PromptLoader.load(ASSISTANT_PROMPT_RESOURCE);
     private static final DateTimeFormatter HUMAN_DATE_FORMAT =
             DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.ENGLISH);
-    private static final Pattern CONVERSATIONAL_PATTERN = Pattern.compile(
-            "^(hi|hello|hey|good morning|good afternoon|good evening|help|who are you|what can you do|what are you listening|are you listening|listening)\\b.*",
+
+    private static final Pattern SMALL_TALK_PATTERN = Pattern.compile(
+            "^(?:hi+|hello+|hey+|good\\s+(?:morning|afternoon|evening|night)|how\\s+are\\s+you|how\\s+is\\s+it\\s+going|what'?s\\s+up|thanks|thank\\s+you|good\\s+job|nice|great|awesome|cool|ok(?:ay)?|bye|goodbye|see\\s+you|who\\s+are\\s+you|what\\s+can\\s+you\\s+do|help|what\\s+are\\s+you\\s+listening|are\\s+you\\s+listening|listening)\\b[\\s?!.,]*$",
             Pattern.CASE_INSENSITIVE
     );
+    private static final Pattern UNCERTAIN_NOISE_PATTERN = Pattern.compile(
+            "^(?:i\\s+don'?t\\s+know|don'?t\\s+know|dunno|not\\s+sure|no\\s+idea|nothing|never\\s*mind|cancel|skip|um+|uh+|uhh+|hmm+|err+|ah+|test(?:ing)?|what\\??|huh\\??)\\b[\\s?!.,]*$",
+            Pattern.CASE_INSENSITIVE
+    );
+    private static final Pattern AP_DOMAIN_KEYWORD_PATTERN = Pattern.compile(
+            "\\b(?:invoices?|approvals?|approve|approved|pending|rejected|failed|cancelled|canceled|review|totals?|amounts?|spend(?:ing)?|counts?|summary|summarize|status(?:es)?|breakdown|vendors?|purchase\\s+orders?|pos?|reports?|overdue|duplicates?)\\b",
+            Pattern.CASE_INSENSITIVE
+    );
+
     private static final Pattern LAST_N_DAYS_PATTERN =
             Pattern.compile("\\b(?:last|past)\\s+(\\d{1,3})\\s+days?\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern ISO_DATE_PATTERN = Pattern.compile("\\b(\\d{4}-\\d{2}-\\d{2})\\b");
@@ -79,35 +89,63 @@ public class AiAssistantService {
         this.restClient = GeminiClient.buildRestClient(aiProperties, Duration.ofSeconds(3));
     }
 
+    public enum QueryIntent {
+        SMALL_TALK,
+        UNCERTAIN_OR_NOISE,
+        STRUCTURED_AP_QUERY,
+        OPEN_ENDED_OR_OFF_TOPIC
+    }
+
     @Transactional(readOnly = true)
     public AssistantResponse answerQuestion(String question, LocalDate fromDate, LocalDate toDate) {
         AuthenticatedPrincipal principal = TenantContext.requirePrincipal();
         String normalizedQuestion = question == null ? "" : question.trim();
+        LocalDate today = LocalDate.now(ZoneOffset.UTC);
 
         LocalDate effectiveFrom = fromDate;
         LocalDate effectiveTo = toDate;
+        Optional<DateRange> parsedRange = Optional.empty();
         if (effectiveFrom == null && effectiveTo == null) {
-            Optional<DateRange> parsedRange = extractDateRangeFromQuestion(
-                    normalizedQuestion, LocalDate.now(ZoneOffset.UTC));
+            parsedRange = extractDateRangeFromQuestion(normalizedQuestion, today);
             if (parsedRange.isPresent()) {
                 effectiveFrom = parsedRange.get().from();
                 effectiveTo = parsedRange.get().to();
             }
         }
 
-        AnalyticsService.DashboardSummaryView dashboard = analyticsService.getDashboard(effectiveFrom, effectiveTo);
+        QueryIntent intent = classifyIntent(normalizedQuestion, parsedRange.isPresent());
+        LocalDate displayTo = effectiveTo != null ? effectiveTo : today;
+        LocalDate displayFrom = effectiveFrom != null ? effectiveFrom : displayTo.minusDays(30);
 
-        if (isConversationalPrompt(normalizedQuestion)) {
+        if (intent == QueryIntent.SMALL_TALK) {
             return new AssistantResponse(
                     principal.organizationId(),
                     question,
-                    "I'm listening! Ask me about your organization's invoice counts, totals, pending approvals, failed or needs-review items, or say \"last 7 days\" or \"from Dec 1 to Dec 5\".",
-                    dashboard.fromDate(),
-                    dashboard.toDate(),
+                    buildSmallTalkReply(normalizedQuestion),
+                    displayFrom,
+                    displayTo,
                     List.of(),
-                    List.of("analytics.getDashboard")
+                    List.of("intent.smallTalk")
             );
         }
+
+        if (intent == QueryIntent.UNCERTAIN_OR_NOISE) {
+            return new AssistantResponse(
+                    principal.organizationId(),
+                    question,
+                    "No problem! You can ask me things like \"How many invoices are pending approval?\", \"Show failed invoices this week\", or \"Summarize totals from Dec 1 to Dec 5\".",
+                    displayFrom,
+                    displayTo,
+                    List.of(),
+                    List.of("intent.clarify")
+            );
+        }
+
+        if (intent == QueryIntent.OPEN_ENDED_OR_OFF_TOPIC) {
+            return handleOpenEndedOrOffTopic(principal, question, effectiveFrom, effectiveTo, displayFrom, displayTo);
+        }
+
+        AnalyticsService.DashboardSummaryView dashboard = analyticsService.getDashboard(effectiveFrom, effectiveTo);
 
         if (dashboard.totalInvoiceCount() == 0) {
             String emptySummary = "No invoices were found for your organization between %s and %s."
@@ -130,19 +168,13 @@ public class AiAssistantService {
                         .filter(row -> requestedStatuses.contains(row.status()))
                         .toList();
 
-        String deterministicAnswer = buildDeterministicAnswer(
+        String answer = buildDeterministicAnswer(
                 dashboard.fromDate(),
                 dashboard.toDate(),
                 dashboard.totalInvoiceCount(),
                 requestedStatuses,
                 relevantBreakdown
         );
-
-        String answer = "gemini".equalsIgnoreCase(aiProperties.provider())
-                && aiProperties.apiKey() != null
-                && !aiProperties.apiKey().isBlank()
-                ? tryGeminiAnswer(question, dashboard, relevantBreakdown, deterministicAnswer)
-                : deterministicAnswer;
 
         return new AssistantResponse(
                 principal.organizationId(),
@@ -153,6 +185,76 @@ public class AiAssistantService {
                 relevantBreakdown,
                 List.of("analytics.getDashboard")
         );
+    }
+
+    QueryIntent classifyIntent(String normalizedQuestion, boolean hasParsedDateRange) {
+        if (normalizedQuestion.length() < 3 || UNCERTAIN_NOISE_PATTERN.matcher(normalizedQuestion).matches()) {
+            return QueryIntent.UNCERTAIN_OR_NOISE;
+        }
+        if (SMALL_TALK_PATTERN.matcher(normalizedQuestion).matches()) {
+            return QueryIntent.SMALL_TALK;
+        }
+        if (hasParsedDateRange
+                || !detectRequestedStatuses(normalizedQuestion).isEmpty()
+                || AP_DOMAIN_KEYWORD_PATTERN.matcher(normalizedQuestion).find()) {
+            return QueryIntent.STRUCTURED_AP_QUERY;
+        }
+        return QueryIntent.OPEN_ENDED_OR_OFF_TOPIC;
+    }
+
+    private AssistantResponse handleOpenEndedOrOffTopic(
+            AuthenticatedPrincipal principal,
+            String question,
+            LocalDate effectiveFrom,
+            LocalDate effectiveTo,
+            LocalDate displayFrom,
+            LocalDate displayTo
+    ) {
+        String guardrail = "I'm your InvoiceIQ Accounts Payable agent, so I can only answer questions about your organization's invoices, approvals, and spend. Try asking \"Summarize invoice counts by status\" or \"How many invoices are pending approval?\".";
+        if (!isLlmEnabled()) {
+            return new AssistantResponse(
+                    principal.organizationId(),
+                    question,
+                    guardrail,
+                    displayFrom,
+                    displayTo,
+                    List.of(),
+                    List.of("intent.guardrail")
+            );
+        }
+
+        AnalyticsService.DashboardSummaryView dashboard = analyticsService.getDashboard(effectiveFrom, effectiveTo);
+        String llmAnswer = tryGeminiAnswer(question, dashboard, dashboard.statusBreakdown(), guardrail);
+        return new AssistantResponse(
+                principal.organizationId(),
+                question,
+                llmAnswer,
+                dashboard.fromDate(),
+                dashboard.toDate(),
+                List.of(),
+                List.of("analytics.getDashboard", "llm.assistant")
+        );
+    }
+
+    private boolean isLlmEnabled() {
+        return aiProperties.assistantUseLlm()
+                && "gemini".equalsIgnoreCase(aiProperties.provider())
+                && aiProperties.apiKey() != null
+                && !aiProperties.apiKey().isBlank();
+    }
+
+    private static String buildSmallTalkReply(String normalizedQuestion) {
+        String lower = normalizedQuestion.toLowerCase(Locale.ENGLISH);
+        if (lower.startsWith("thank")) {
+            return "You're welcome! Let me know if you need any other invoice or approval insights.";
+        }
+        if (lower.startsWith("bye") || lower.startsWith("goodbye") || lower.startsWith("see you")) {
+            return "Goodbye! I'm here whenever you want to review your Accounts Payable metrics.";
+        }
+        if (lower.contains("how are you") || lower.contains("how is it going") || lower.contains("what's up")) {
+            return "I'm doing great and ready to help! Ask me about your invoice counts, pending approvals, or failed items.";
+        }
+        return "I'm listening! Ask me about your organization's invoice counts, totals, pending approvals, failed or needs-review items, or say \"last 7 days\" or \"from Dec 1 to Dec 5\".";
     }
 
     static Optional<DateRange> extractDateRangeFromQuestion(String question, LocalDate today) {
@@ -260,15 +362,6 @@ public class AiAssistantService {
             case "dec" -> Month.DECEMBER;
             default -> null;
         };
-    }
-
-    private boolean isConversationalPrompt(String question) {
-        String lower = question.toLowerCase(Locale.ENGLISH);
-        if (lower.contains("invoice") || lower.contains("approval") || lower.contains("total")
-                || lower.contains("amount") || lower.contains("failed") || lower.contains("review")) {
-            return false;
-        }
-        return CONVERSATIONAL_PATTERN.matcher(lower).matches();
     }
 
     private Set<InvoiceStatus> detectRequestedStatuses(String question) {

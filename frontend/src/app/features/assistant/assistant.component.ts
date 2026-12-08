@@ -55,7 +55,7 @@ const SUGGESTED_PROMPTS = [
               </span>
             </div>
             <p class="m-0 mt-0.5 text-xs text-on-surface-variant">
-              Ask naturally by voice or text — including date ranges like &ldquo;last 7 days&rdquo; or &ldquo;from Dec 1
+              Ask naturally by voice or text - including date ranges like &ldquo;last 7 days&rdquo; or &ldquo;from Dec 1
               to Dec 5&rdquo;.
             </p>
           </div>

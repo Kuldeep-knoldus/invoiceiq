@@ -45,6 +45,7 @@ invoiceiq:
     temperature: ${AI_TEMPERATURE:0.0}
     timeout-seconds: ${AI_TIMEOUT_SECONDS:45}
     max-tokens: ${AI_MAX_TOKENS:2048}
+    assistant-use-llm: ${AI_ASSISTANT_USE_LLM:false}
 
   security:
     jwt:

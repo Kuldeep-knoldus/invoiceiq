@@ -22,6 +22,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class AiAssistantServiceTests {
@@ -33,7 +34,7 @@ class AiAssistantServiceTests {
     void setUp() {
         analyticsService = mock(AnalyticsService.class);
         AiProperties aiProperties = new AiProperties(
-                "stub", "https://generativelanguage.googleapis.com", "", "gemini-2.5-flash", 0.1, 10, 512);
+                "stub", "https://generativelanguage.googleapis.com", "", "gemini-2.5-flash", 0.1, 10, 512, false);
         assistantService = new AiAssistantService(analyticsService, aiProperties, new ObjectMapper());
         UUID orgId = UUID.randomUUID();
         var principal = new AuthenticatedPrincipal(UUID.randomUUID(), orgId, "user@test.local", Role.USER);
@@ -71,22 +72,6 @@ class AiAssistantServiceTests {
         assertThat(response.answer()).doesNotContain("invoice(s)");
         assertThat(response.answer()).doesNotContain("NEEDS_REVIEW");
         assertThat(response.answer()).contains("INR 100.00");
-    }
-
-    @Test
-    void repliesConversationallyToGreetingWithoutDumpingTable() {
-        when(analyticsService.getDashboard(any(), any())).thenReturn(new AnalyticsService.DashboardSummaryView(
-                LocalDate.of(2026, 12, 1),
-                LocalDate.of(2026, 12, 5),
-                19,
-                List.of(new InvoiceFacade.StatusAggregate(InvoiceStatus.APPROVED, "INR", 4, new BigDecimal("980.00")))
-        ));
-
-        AiAssistantService.AssistantResponse response =
-                assistantService.answerQuestion("What are you listening?", null, null);
-
-        assertThat(response.data()).isEmpty();
-        assertThat(response.answer()).contains("I'm listening!");
     }
 
     @Test
@@ -129,6 +114,56 @@ class AiAssistantServiceTests {
         assertThat(response.appliedFromDate()).isEqualTo(LocalDate.of(2026, 12, 1));
         assertThat(response.appliedToDate()).isEqualTo(LocalDate.of(2026, 12, 5));
         assertThat(response.answer()).contains("2 invoices");
+    }
+
+    @Test
+    void handlesSmallTalkWithoutDatabaseOrLlmCalls() {
+        AiAssistantService.AssistantResponse greeting =
+                assistantService.answerQuestion("What are you listening?", null, null);
+        AiAssistantService.AssistantResponse howAreYou =
+                assistantService.answerQuestion("How are you?", null, null);
+        AiAssistantService.AssistantResponse thanks =
+                assistantService.answerQuestion("Thank you!", null, null);
+
+        assertThat(greeting.data()).isEmpty();
+        assertThat(greeting.answer()).contains("I'm listening!");
+        assertThat(greeting.toolsUsed()).containsExactly("intent.smallTalk");
+
+        assertThat(howAreYou.data()).isEmpty();
+        assertThat(howAreYou.answer()).contains("doing great");
+
+        assertThat(thanks.data()).isEmpty();
+        assertThat(thanks.answer()).contains("welcome");
+
+        verifyNoInteractions(analyticsService);
+    }
+
+    @Test
+    void handlesUncertainOrNoiseInputWithoutDatabaseOrLlmCalls() {
+        AiAssistantService.AssistantResponse dunno =
+                assistantService.answerQuestion("I don't know", null, null);
+        AiAssistantService.AssistantResponse filler =
+                assistantService.answerQuestion("um", null, null);
+
+        assertThat(dunno.data()).isEmpty();
+        assertThat(dunno.toolsUsed()).containsExactly("intent.clarify");
+        assertThat(dunno.answer()).contains("How many invoices are pending approval?");
+
+        assertThat(filler.data()).isEmpty();
+        assertThat(filler.toolsUsed()).containsExactly("intent.clarify");
+
+        verifyNoInteractions(analyticsService);
+    }
+
+    @Test
+    void handlesOffTopicQuestionsWithGuardrailWhenLlmDisabled() {
+        AiAssistantService.AssistantResponse pureOffTopic =
+                assistantService.answerQuestion("Tell me a joke about cats", null, null);
+
+        assertThat(pureOffTopic.data()).isEmpty();
+        assertThat(pureOffTopic.toolsUsed()).containsExactly("intent.guardrail");
+        assertThat(pureOffTopic.answer()).contains("InvoiceIQ Accounts Payable agent");
+        verifyNoInteractions(analyticsService);
     }
 
     @Test

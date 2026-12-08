@@ -259,7 +259,7 @@ export class AgentAvatarComponent {
   readonly statusLabel = computed(() => {
     switch (this.state()) {
       case 'listening':
-        return 'Listening — speak now...';
+        return 'Listening - speak now...';
       case 'thinking':
         return 'Executing agent tools...';
       case 'speaking':
@@ -267,7 +267,7 @@ export class AgentAvatarComponent {
       case 'error':
         return 'Needs attention';
       default:
-        return 'Ready — click robot or mic to talk';
+        return 'Ready - click robot or mic to talk';
     }
   });
 
